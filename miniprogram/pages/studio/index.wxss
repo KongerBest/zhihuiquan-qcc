@@ -1,0 +1,15 @@
+@import "../../lib/work.wxss";
+.studio .school .blank{font-size:26rpx;min-height:70rpx;padding:0 20rpx}
+.studio .meters{margin-top:28rpx;border-top:2rpx solid #ffffff3d;padding-top:22rpx}
+.studio .number{font-weight:700;font-size:42rpx;font-variant-numeric:tabular-nums}
+.studio .number text{font-weight:500;font-size:24rpx}
+.studio .count-btn{color:#1946c2;background:#e5eeff;width:75rpx;height:75rpx;text-align:center;line-height:75rpx;border-radius:24rpx;font-size:36rpx;font-weight:600}
+.studio .count-btn:active{opacity:.6}
+.studio .plus{background:#2455d9;color:white}
+.studio .points{font-weight:700;font-size:34rpx;text-align:center;min-width:70rpx}
+.studio .choice{padding:0 14rpx}
+.studio .panel .entry:first-child{padding-top:0}
+.studio .panel .entry:last-child{padding-bottom:0}
+.studio .clock{margin:0 -5rpx}
+.studio .row .outline{padding:0 16rpx}
+.studio textarea{height:180rpx}

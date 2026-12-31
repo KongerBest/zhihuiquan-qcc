@@ -1,0 +1,17 @@
+<include src="../../lib/hub.wxml"/>
+<view class="privacy-wrap" wx:if="{{!isBrowser}}">
+ <view class="panel reading">
+  <view class="spread" bindtap="togglePrivacy" id="privacy-details" aria-role="button">
+   <view class="label">隐私与数据管理</view><view class="blue">{{privacyExpanded?'收起':'了解详情 ›'}}</view>
+  </view>
+  <block wx:if="{{privacyExpanded}}">
+   <view class="label space">哪些内容会上传</view>
+   <view class="sub">微信身份用于区分自己的活动与记录。线上申报、材料、签到、答卷、作业与评审结果保存到云端，由相应组织者管理。活动发起人可导出台账，电话和工号可不填。班级共享文件可被同班学员保存。</view>
+   <view class="label space">本机功能与权限</view>
+   <view class="sub">申报草稿、录音评语和本机案例留在设备上。录音需麦克风，扫码需相机，选择聊天文件用于读取指定资料。可取消并改用文字、手动输入活动码或手工检查。局域网参与资料保存在讲师电脑。</view>
+   <view class="label space">撤销与删除</view>
+   <view class="sub">在课题的「脱敏教学案例」中撤销云端授权会删除对应云端案例，不影响原申报。草稿和录音可在原页面删除。申请更正、删除活动资料或已导出文件，请联系活动发起人。其他请求请按隐私指引联系运营方。</view>
+  </block>
+  <view class="outline space" id="privacy-contract" bindtap="privacy" aria-role="button">查看微信隐私保护指引</view>
+ </view>
+</view>

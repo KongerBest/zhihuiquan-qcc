@@ -1,0 +1,32 @@
+<view class="work">
+ <view class="strip"><view class="tagline">评委工作台　/　本机保存</view><view class="headline">语音评语</view><view class="sub">录下现场意见，回听后整理为评语。不会将音频发送给模型。</view></view>
+ <view class="panel">
+  <input data-k="title" bindinput="input" value="{{title}}" maxlength="70" placeholder="圈组、课题或试讲人"/>
+  <view wx:if="{{local}}" class="well space">网页版可整理文字，录音和回放请使用手机微信。</view>
+  <block wx:if="{{!local}}">
+   <view wx:if="{{recording}}" class="solid space danger-bg" bindtap="stop">停止录音　{{elapsed}} / 120 秒</view>
+   <view wx:if="{{!recording}}" class="row space">
+    <view class="solid flex" bindtap="start">{{starting?'正在准备…':path?'重新录制':'开始录音'}}</view>
+    <view wx:if="{{path}}" class="outline flex" bindtap="play" data-path="{{path}}">{{playing===path?'停止回放':'回放 '+duration+' 秒'}}</view>
+   </view>
+  </block>
+  <view class="label2">文字评语</view>
+  <textarea class="edit" data-k="note" bindinput="input" value="{{note}}" maxlength="1200" placeholder="可用手机键盘语音输入，或边回听边整理。未启用自动转写。"></textarea>
+  <view class="hint">建议写清页码、看到的证据和需要补充的材料。离开页面前请保存。</view>
+  <view class="alert" wx:if="{{error}}">{{error}}</view>
+  <block wx:if="{{!recording&&!starting}}">
+   <view class="row"><view class="outline" bindtap="reset">清空</view><view class="solid flex" bindtap="save">{{key?'更新评语':'保存评语'}}</view></view>
+   <view wx:if="{{note}}" class="navlinks space"><view class="blue" bindtap="copy">复制文字</view>
+    <picker wx:if="{{labels.length}}" range="{{labels}}" value="{{index}}" bindchange="attach"><view class="blue">追加到评审草稿 ⌄</view></picker>
+   </view>
+  </block>
+ </view>
+ <view class="section-title">本机记录 · {{entries.length}}</view>
+ <view wx:for="{{entries}}" wx:key="id" class="panel">
+  <view class="spread"><view class="bold flex">{{item.title}}</view><view class="kicker">{{item.date}}</view></view><view class="note mini-space">{{item.note}}</view>
+  <view class="navlinks space">
+   <view wx:if="{{item.path}}" class="mini outline" bindtap="play" data-path="{{item.path}}">{{playing===item.path?'停止':'播放 '+item.duration+' 秒'}}</view>
+   <view class="blue" bindtap="open" data-id="{{item.id}}">编辑</view><view class="danger" data-id="{{item.id}}" bindtap="remove">删除</view>
+  </view>
+ </view>
+</view>

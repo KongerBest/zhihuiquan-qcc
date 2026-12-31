@@ -1,0 +1,7 @@
+@import "../../lib/work.wxss";
+.contest .rank{height:56rpx;width:56rpx;line-height:56rpx;text-align:center;font-weight:700;background:#eaf1ff;color:#1d4ac1;border-radius:18rpx}
+.contest .gold{background:#ffeab6;color:#924008}
+.contest .standing:first-child{padding-top:0}
+.contest .standing:last-child{padding-bottom:0}
+.contest .mark{max-width:360rpx;overflow:hidden;text-overflow:ellipsis}
+.contest .short{font-size:31rpx;font-variant-numeric:tabular-nums}

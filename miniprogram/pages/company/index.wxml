@@ -1,0 +1,68 @@
+<view class="work">
+ <view class="strip"><view class="tagline">本机台账　/　{{id==='caseManage'?'教学资料':'企业管理'}}</view><view class="headline">{{name}}</view>
+ <view wx:if="{{d&&mode==='list'}}" class="sub">{{id==='reports'?'按本机班级和已同步的云课堂统计':id==='caseManage'?'只有明确勾选的案例才会用于离线问答':id==='benefits'?'净效益 = 已实现节约额 − 投入及新增成本':id==='track'?'自动关联已导入本机正式班级的圈组课题':'可从 Excel 粘贴名单，按筛选结果组建本机班级'}}</view></view>
+ <block wx:if="{{mode==='list'&&d}}">
+  <view class="panel"><input data-k="query" value="{{query}}" bindinput="change" placeholder="{{id==='reports'?'分别按部门、课题或班名筛选':'输入关键字筛选'}}"/>
+   <view class="choices"><view wx:if="{{id!=='reports'}}" class="solid mini" bindtap="edit">＋ 新增{{label}}</view>
+    <view wx:if="{{id==='staff'}}" class="choice" bindtap="batch">批量录入</view><view wx:if="{{id==='staff'&&total}}" class="choice" bindtap="setup">名单建班</view>
+    <view class="choice" bindtap="excel">导出 Excel</view>
+   </view>
+  </view>
+  <view class="panel" wx:if="{{id==='benefits'||id==='reports'}}">
+   <view class="spread"><view class="bold">累计净效益</view><view class="big-label blue">{{d.stats.net}} 元</view></view>
+   <view wx:if="{{id==='benefits'}}" wx:for="{{d.rank}}" wx:key="project" class="entry spread"><view class="blue">{{index+1}}</view><view class="flex">{{item.title}}<view class="kicker">{{item.team}}</view></view><view class="{{item.net<0?'danger':'good'}}">{{item.net}} 元</view></view>
+   <block wx:if="{{id==='reports'}}">
+    <view class="row space"><view class="metric"><view class="bold">{{d.stats.employees}}</view>员工数</view><view class="metric"><view class="bold">{{d.stats.closed}} / {{d.stats.projects}}</view>结案 / 课题</view><view class="metric"><view class="bold">{{d.stats.overdue}}</view>逾期待办</view></view>
+    <view class="section-title">部门汇总</view>
+    <view wx:for="{{d.depts}}" wx:key="dept" class="entry"><view class="spread"><view class="bold">{{item.dept}}</view><view class="blue">{{item.net}} 元</view></view><view class="kicker">{{item.n}} 名员工 · {{item.projects}} 个项目 · {{item.closed}} 个已结案</view></view>
+    <view wx:if="{{!d.depts.length}}" class="hint">暂无员工或项目记录</view>
+   </block>
+  </view>
+  <view class="panel" wx:if="{{id==='reports'}}">
+   <view class="spread"><view class="bold">培训出勤率</view><view class="big-label blue">{{d.stats.rate}}</view></view>
+   <view class="hint">出勤 {{d.stats.attendance}} / 报名 {{d.stats.enrolled}} 人次。仅统计正式班级，云课堂需由讲师在课堂页手动更新。</view>
+   <view class="entry" wx:for="{{d.training}}" wx:key="index"><view class="spread"><view class="flex">{{item.name}}</view><view class="good">{{item.rate}}</view></view>
+    <view class="kicker">出勤 {{item.attendance}} / {{item.enrolled}} · 辅导 {{item.reviews}} 次　{{item.at||''}}</view>
+    <view class="kicker" wx:if="{{item.at&&item.tests}}">交卷 {{item.tests}} 人 · 平均 {{item.mean}} 分</view>
+    <view class="kicker" wx:if="{{!item.at&&item.repeat}}">复测 {{item.repeat}} 组 · 总用时改善 {{item.gain}}</view></view>
+   <view class="navlinks space"><view class="blue" bindtap="visit" data-id="staff">员工名册</view><view class="blue" bindtap="visit" data-id="track">项目进度</view><view class="blue" bindtap="visit" data-id="benefits">效益明细</view><view class="blue" bindtap="visit" data-id="courses">云课堂</view></view>
+  </view>
+  <block wx:if="{{id!=='reports'}}">
+   <view class="section-title">{{id==='benefits'?'效益明细':label+'列表'}} · {{total}}</view>
+   <view wx:if="{{!total}}" class="panel"><view class="hint">{{query?'当前条件下没有记录':'还没有记录，可以从上方新增开始。'}}</view></view>
+   <view wx:for="{{rows}}" wx:key="id" class="panel">
+    <view class="spread"><view class="bold flex">{{item.title}}</view><view class="blue" data-key="{{item.id}}" bindtap="edit">查看 / 编辑 ›</view></view>
+    <view wx:if="{{id==='staff'}}" class="hint">{{item.dept}}　{{item.job}}　{{item.number}}</view>
+    <block wx:if="{{id==='track'}}"><view class="hint">{{item.dept}} · {{item.team}} · {{item.lead||'待指定'}}　{{item.source||''}}</view>
+     <view class="spread"><view class="blue">{{item.stage}}</view><view class="{{item.overdue?'danger':'kicker'}}">{{item.overdue?'已逾期 · ':''}}{{item.due}}</view></view>
+     <view wx:if="{{item.memo}}" class="note mini-space">{{item.memo}}</view><view class="outline mini space" data-key="{{item.id}}" bindtap="ppt">生成成果 PPT</view></block>
+    <block wx:if="{{id==='caseManage'}}"><view class="hint">{{item.tags}} · {{item.allow?'已授权离线问答':'仅归档'}}</view><view class="note">{{item.body}}</view></block>
+    <block wx:if="{{id==='benefits'}}"><view class="hint">{{item.from}} 至 {{item.to}}</view><view class="bold">净效益 {{item.net}} 元</view><view class="hint">节约 {{item.income}} 元 · 成本 {{item.cost}} 元</view></block>
+   </view><view class="outline" wx:if="{{rows.length<total}}" bindtap="more">查看更多</view>
+  </block>
+ </block>
+ <view wx:if="{{mode!=='list'}}" class="panel">
+  <view class="spread"><view class="big-label">{{mode==='class'?'用筛选名单建班':mode==='batch'?'批量录入':(form.id?'编辑':'新增')+label}}</view><view class="blue" bindtap="back">取消</view></view>
+  <block wx:if="{{mode==='edit'}}">
+   <block wx:if="{{id==='benefits'}}">
+    <view class="label2">关联项目</view><picker wx:if="{{labels.length}}" range="{{labels}}" value="{{pi}}" data-k="project" bindchange="input"><view class="well">{{form.title||'请选择项目'}}　⌄</view></picker>
+    <view wx:if="{{!labels.length}}" class="well" data-id="track" bindtap="visit">先新增课题 ›</view>
+   </block>
+   <view wx:if="{{form.source}}" class="hint">此处只修改企业台账，讲师工作台保留原班级记录。</view>
+   <view wx:for="{{fields}}" wx:key="k">
+    <view class="label2">{{item.label}}</view>
+    <textarea wx:if="{{item.type==='long'}}" class="edit" data-k="{{item.k}}" bindinput="input" value="{{form[item.k]||''}}" maxlength="1200"></textarea>
+    <picker wx:if="{{item.type==='stage'}}" range="{{stages}}" value="{{si}}" data-k="stage" bindchange="input"><view class="well">{{form.stage}}　⌄</view></picker>
+    <picker wx:if="{{item.type==='date'}}" mode="date" value="{{form[item.k]}}" data-k="{{item.k}}" bindchange="input"><view class="well">{{form[item.k]||'选择日期'}}　⌄</view></picker>
+    <input wx:if="{{item.type==='amount'||item.type==='short'}}" type="{{item.type==='amount'?'digit':'text'}}" data-k="{{item.k}}" bindinput="input" value="{{form[item.k]===0?'0':form[item.k]||''}}" maxlength="80"/>
+   </view>
+   <view wx:if="{{id==='caseManage'}}" class="choice space {{form.allow?'on':''}}" bindtap="allow">{{form.allow?'✓ 已授权本机问答':'允许离线问答引用此案例'}}</view>
+   <view class="solid space" bindtap="save">保存{{label}}</view>
+   <view wx:if="{{form.id&&(!form.source||form.history)}}" class="danger center space" bindtap="remove">移除台账记录</view>
+   <block wx:if="{{id==='track'&&form.history}}"><view class="label2">跟进历史</view><view wx:for="{{form.history}}" wx:key="index" class="entry"><view class="kicker">{{item.when}} · {{item.lead}} · {{item.stage}}</view><view class="note">{{item.memo}}</view></view></block>
+  </block>
+  <block wx:if="{{mode==='batch'}}"><view class="hint">每人一行，以逗号或 Excel 制表符分列，顺序为姓名、部门、工号、岗位。前两列必填。</view><textarea class="edit" data-k="batch" bindinput="change" maxlength="30000" value="{{batch}}" placeholder="小许，质量部，0108，工程师"></textarea><view class="solid space" bindtap="paste">校验并录入</view></block>
+  <block wx:if="{{mode==='class'}}"><view class="hint">将按当前筛选结果随机分配 {{total}} 人，不影响已有班级。</view><view class="label2">班级名称</view><input data-k="groupName" value="{{groupName}}" bindinput="change" maxlength="50"/><view class="label2">分组数</view><input data-k="groups" value="{{groups}}" type="number" bindinput="change" maxlength="2"/><view class="solid space" bindtap="create">创建本机班级</view></block>
+ </view>
+ <view class="alert" wx:if="{{error}}">{{error}}</view>
+</view>

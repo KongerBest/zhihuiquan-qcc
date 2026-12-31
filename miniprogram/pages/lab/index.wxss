@@ -1,0 +1,16 @@
+@import "../../lib/work.wxss";
+@import "../../lib/v2.wxss";
+.lab .chart{position:relative;width:580rpx;height:580rpx;max-width:100%;background:linear-gradient(#f3f7fe,#fbfdff);margin:26rpx auto 0;border-radius:16rpx}
+.chart .line,.chart .point,.chart .caption{position:absolute}
+.chart .line{transform-origin:0 50%}
+.chart .point,.chart .caption{transform:translate(-50%,-50%);border-radius:50%}
+.chart .point{width:14rpx;height:14rpx}
+.chart .caption{font-size:24rpx;color:#1f4295}
+.fish{position:relative;display:flex;flex-wrap:wrap;margin-top:24rpx;padding-bottom:28rpx}
+.fish:before{content:"";position:absolute;left:50%;width:6rpx;height:100%;background:#4879ef}
+.fish .branch{width:43%;box-sizing:border-box;margin:8rpx 7% 14rpx 0;padding:14rpx;background:#eff6ff;border-radius:14rpx;position:relative}
+.fish .right{margin:8rpx 0 14rpx 7%}
+.fish .branch:after{content:"";position:absolute;right:-18%;bottom:22%;height:4rpx;background:#5080dc;width:19%;transform:rotate(35deg)}
+.fish .right:after{left:-17%;transform:rotate(-35deg)}
+.lab .schedule{height:28rpx}
+.lab .duration{height:100%;background:#bbd5ff;border-radius:6rpx;overflow:hidden}

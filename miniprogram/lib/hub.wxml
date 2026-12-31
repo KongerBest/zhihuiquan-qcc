@@ -1,0 +1,112 @@
+<view class="hub">
+ <view wx:if="{{isGroup}}">
+  <view class="row intro" wx:if="{{id!=='all'}}">
+   <image src="/assets/{{icon}}.png" class="intro-icon"/>
+   <view class="flex"><view class="section-title">{{heading}}</view><view class="sub">{{desc}}</view></view>
+  </view>
+  <view wx:if="{{id==='classroom'}}" class="class-actions row">
+   <view class="button flex" bindtap="visit" data-id="courses">讲师开课</view>
+   <view class="button flex" bindtap="visit" data-id="sign">学员签到</view>
+  </view>
+  <view class="search-wrap" wx:if="{{id==='all'||id==='tools'}}">
+   <view class="row panel searchbar">
+    <image class="chev" src="/assets/find.png"/>
+    <input class="flex" id="search" bindinput="search" value="{{query}}" placeholder="搜索功能、工具或课程" confirm-type="search"/>
+    <view class="clear" wx:if="{{query}}" bindtap="clear" aria-label="清空"><image class="chev" src="/assets/clear.png"/></view>
+   </view>
+   <view wx:if="{{id==='all'}}" class="filters">
+    <view wx:for="{{filters}}" wx:key="index" class="filter {{index===category?'chosen':''}}" data-i="{{index}}" bindtap="filter">{{item}}</view>
+   </view>
+  </view>
+  <view class="sub empty" wx:if="{{!sections.length}}">没有找到匹配项，换个关键词试试。</view>
+  <view wx:for="{{sections}}" wx:for-item="group" wx:key="id" class="collection">
+   <view class="row group-title" wx:if="{{id==='all'}}" data-id="{{group.id}}" bindtap="visit">
+    <image src="/assets/{{group.icon}}.png"/>{{group.name}}<image class="chev" src="/assets/right.png"/>
+   </view>
+   <view class="panel menu">
+    <view wx:for="{{group.items}}" wx:key="id" class="row menu-item" hover-class="highlight" bindtap="visit" data-id="{{item.id}}" aria-role="button">
+     <view class="flex"><view class="label">{{item.name}}</view><view class="sub">{{item.desc}}</view></view>
+     <image class="chev" src="/assets/right.png"/>
+    </view>
+   </view>
+  </view>
+ </view>
+ <block wx:if="{{!isGroup}}">
+  <view wx:if="{{lesson}}" class="panel reading">
+   <view class="sub">{{desc}}</view>
+   <view wx:for="{{lesson}}" wx:key="index" class="lesson">
+    <view class="label"><text class="blue">{{index+1}}　</text>{{item[0]}}</view>
+    <view class="prose">{{item[1]}}</view>
+   </view>
+   <view class="button" bindtap="visit" data-id="quiz" hover-class="press">去做练习</view>
+  </view>
+  <view wx:if="{{id==='history'}}" class="panel menu">
+   <view class="empty sub" wx:if="{{!history.length}}">阅读课程或完成答题后，记录会保存在这里。</view>
+   <view class="menu-item spread" wx:for="{{history}}" wx:key="id" data-id="{{item.id}}" bindtap="visit" hover-class="highlight">
+    <view><view class="label">{{item.name}}</view><view class="sub">{{item.detail}} · {{item.date}}</view></view><image class="chev" src="/assets/right.png"/>
+   </view>
+  </view>
+  <view wx:if="{{checks}}" class="panel reading">
+   <view class="sub">本地自查 · 已核对 {{total}} / {{checks.length}} 项</view>
+   <view class="question">{{id==='report'?'提交报告前，证据齐全吗？':'课题适合小组独立开展吗？'}}</view>
+   <view class="row criterion" wx:for="{{checks}}" wx:key="index" data-i="{{index}}" bindtap="tick">
+    <view class="tick"><image wx:if="{{ticks[index]}}" src="/assets/check.png"/></view>
+    <view class="flex">{{item}}</view>
+   </view>
+   <view class="advice">{{total===checks.length?'已完成本次自查，可以练习答辩了。':'逐项勾选已满足的条件。未勾选的项目可作为下次修改的重点。'}}</view>
+   <view class="button" bindtap="visit" data-id="defense">练习答辩</view>
+   <view class="fine sub">本机规则自查，无需上传文件。</view>
+  </view>
+  <view wx:if="{{card}}" class="panel reading">
+   <view class="sub">答辩练习　{{round+1}} / {{rounds}}</view>
+   <view class="question">{{card[0]}}</view>
+   <view class="prose" wx:if="{{!reveal}}">试着用一分钟讲出判断依据，再对照要点。</view>
+   <view class="button" wx:if="{{!reveal}}" bindtap="reveal">查看答题要点</view>
+   <block wx:if="{{reveal}}">
+    <view class="advice">{{card[1]}}</view>
+    <view class="label">评委追问</view><view class="prose">{{card[2]}}</view>
+    <view class="button" bindtap="ask">{{round+1===rounds?'再练一次':'下一题'}}</view>
+   </block>
+  </view>
+  <view wx:if="{{question}}" class="panel reading">
+   <block wx:if="{{!finished}}">
+    <view class="sub">{{id==='daily'?'每日一题 · 单选':'单选题　'+(n+1)+' / '+questionCount}}</view>
+    <view class="question">{{question[0]}}</view>
+    <view wx:for="{{question[1]}}" wx:key="index" class="option {{answered===-1?'':index===question[2]?'correct':index===answered?'wrong':''}}" data-i="{{index}}" bindtap="answer">{{index===0?'A':index===1?'B':'C'}}　{{item}}</view>
+    <view wx:if="{{answered!==-1}}" class="advice">{{answered===question[2]?'答对了！':'再想一想。'}}{{question[3]}}</view>
+   </block>
+   <view class="question" wx:if="{{finished}}">练习完成，答对 {{correct}} / {{questionCount}} 题</view>
+   <view wx:if="{{id==='quiz'&&answered!==-1}}" class="button" bindtap="next">{{finished?'重新练习':n+1===questionCount?'查看结果':'下一题'}}</view>
+   <view wx:if="{{id==='daily'&&answered!==-1}}" class="button" data-id="quiz" bindtap="visit">继续练习</view>
+  </view>
+  <view wx:if="{{sheets}}">
+   <view class="sub">参考模板，请按实际场次要求选择。问题解决型两套表的选题项相差 5 分。</view>
+   <view class="panel reading" wx:for="{{sheets}}" wx:for-item="sheet" wx:key="name">
+    <view class="label">{{sheet.name}}</view>
+    <view class="spread criterion" wx:for="{{sheet.criteria}}" wx:key="title">{{item.title}}<text class="blue">{{item.max}} 分</text></view>
+   </view>
+  </view>
+  <view wx:if="{{labels}}" class="panel reading">
+   <view class="sub">{{id==='goal'?'适用于下降型指标，目标值按可消除的症结比例估算。':desc}}</view>
+   <view class="spread criterion" wx:for="{{labels}}" wx:key="index">{{item}}<input type="digit" bindinput="fill" maxlength="12" value="{{values[index]}}" data-i="{{index}}" placeholder="请输入"/></view>
+   <view class="advice">{{result||'填完后自动计算'}}</view>
+  </view>
+  <view wx:if="{{id==='pick'||id==='grouping'}}" class="panel reading">
+   <view class="label">学员名单</view><view class="sub">用逗号、空格或换行分隔，名单仅用于本次操作。</view>
+   <textarea data-field="roster" maxlength="3000" value="{{roster}}" placeholder="例如  小李、小杨、小王、小朱" bindinput="updateText"></textarea>
+   <view class="spread criterion" wx:if="{{id==='grouping'}}">分成几组<input type="number" maxlength="3" value="{{size}}" data-field="size" bindinput="updateText"/></view>
+   <view class="button" bindtap="draw">{{id==='pick'?'抽取一人':'随机分组'}}</view>
+   <view class="advice" wx:for="{{teams}}" wx:key="index">{{id==='pick'?'本次点名':'第 '+(index+1)+' 组'}}　{{item}}</view>
+  </view>
+  <view wx:if="{{id==='pareto'}}" class="panel reading">
+   <view class="label">缺陷类别与频数</view><view class="sub">每行填一个类别和次数，以空格分隔。下方为模拟数据。</view>
+   <textarea value="{{raw}}" maxlength="2000" bindinput="updateText" data-field="raw"></textarea>
+   <view class="button" bindtap="makeChart">按频数排列</view>
+   <view wx:if="{{bars.length}}" class="sub fine">左侧为频数，右侧为累计占比</view>
+   <view class="criterion" wx:for="{{bars}}" wx:key="name">
+    <view class="spread"><text>{{item.name}} · {{item.value}}</text><text>{{item.percent}}%</text></view>
+    <view class="bar-chart" style="width:{{item.width+'%'}};"></view>
+   </view>
+  </view>
+ </block>
+</view>

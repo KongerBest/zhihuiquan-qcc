@@ -1,0 +1,54 @@
+<view class="work">
+ <block wx:if="{{!browser&&internal}}">
+  <view class="strip"><view class="tagline">质慧圈　/　网页版内部测试</view><view class="headline">{{login?'确认登录网页版':done?'电脑已登录':'连接电脑'}}</view><view class="sub">{{login?'仅确认自己正在操作的电脑。':'不同网络也能同步管理申报、课堂和评审。'}}</view></view>
+  <view class="panel" wx:if="{{login}}">
+   <view class="bold">请核对电脑屏幕上的四位数字</view>
+   <view class="pair-pin" id="web-pin">{{login.pin}}</view>
+   <view class="well">确认后，这台电脑可在 8 小时内查看、导出和修改你发起的云端活动，包括申报资料。请勿扫描他人转发的登录码。</view>
+   <view class="hint">请在 {{login.time}} 前确认。如非本人操作，请取消。</view>
+   <view class="solid space" id="web-approve" data-mode="approve" bindtap="decide">{{confirming?'正在处理…':'数字一致，确认登录'}}</view>
+   <view class="outline space" id="web-deny" data-mode="deny" bindtap="decide">取消登录</view>
+  </view>
+  <view class="panel" wx:else>
+   <view class="spread"><view class="bold">云端讲师工作台</view><view class="blue small" bindtap="copyWeb" id="web-copy">复制网址</view></view>
+   <view class="hint">{{done?'请在电脑继续操作。使用公共电脑时，结束后记得退出。':'在电脑浏览器打开网址，再用下方按钮扫描登录码。'}}</view>
+   <view class="solid space" id="web-scan" bindtap="webScan">{{confirming?'正在核对…':'扫码登录网页版'}}</view>
+   <view wx:for="{{devices}}" wx:key="id" class="spread space">
+    <view class="flex"><view class="bold">电脑 · {{item.pin}}</view><view class="hint">{{item.time}} 登录 · {{item.end}} 到期</view></view>
+    <view class="blue" data-id="{{item.id}}" bindtap="revoke">退出</view>
+   </view>
+   <view class="hint" wx:if="{{!devices.length}}">登录后可在这里远程退出电脑。</view>
+  </view>
+  <view wx:if="{{webError}}" class="alert">{{webError}}</view>
+ </block>
+ <block wx:if="{{!login}}">
+ <view class="strip"><view class="tagline">质慧圈　/　同一局域网</view><view class="headline">局域网参与</view><view class="sub">扫描电脑显示的参与二维码，按邀请进入申报、课堂或评审。</view></view>
+ <view class="panel">
+  <view wx:if="{{practice}}" class="well space">这是一个独立的演练窗口，能模拟一位新成员。关闭本标签页后，这个角色的本机连接将清空。请使用虚构姓名。</view>
+  <view wx:if="{{!browser}}" class="outline" bindtap="scan">扫描电脑二维码</view>
+  <view class="label2">邀请地址</view>
+  <input value="{{code}}" bindinput="input" maxlength="140" placeholder="粘贴讲师提供的完整地址"/>
+  <view class="well space" wx:if="{{host}}">即将连接　{{host}}</view>
+  <view class="hint">仅在可信的内部网络使用。此模式使用局域网明文传输，资料保存在讲师电脑，请勿发送私人信息或涉密文件。请在同一设备和浏览器继续参与。</view>
+  <view wx:if="{{pairing}}" class="well space">
+   <view class="label2">{{pairing.name}} · 当面核验</view>
+   <view id="pair-pin" class="pair-pin">{{pairing.pin}}</view>
+   <view>在 {{pairing.time}} 前，请老师核对你的身份并输入此码。核验成功后原设备会断开。不要将验证码转发给他人。</view>
+  </view>
+  <view class="alert" wx:if="{{error}}">{{error}}</view>
+  <view class="solid space" id="connect-now" bindtap="join">{{busy?'连接中…':pairing?'已核验，进入原记录':'确认地址并连接'}}</view>
+  <view wx:if="{{host&&!practice}}" class="outline space" id="connect-recover" bindtap="recover">{{pairing?'重新获取核验码':'换了设备或邀请？找回原记录'}}</view>
+  <view wx:if="{{pairing}}" class="hint" bindtap="cancel">返回普通连接</view>
+ </view>
+ <view wx:if="{{!browser}}" class="panel">
+  <view class="spread" id="remote-help" bindtap="toggleRemote" aria-role="button"><view class="bold">不在同一局域网，怎么参加？</view><view class="blue small">{{remote?'收起':'查看'}} ›</view></view>
+  <view wx:if="{{remote}}" class="hint" id="remote-info">
+   <view>讲师在小程序创建的活动可以异地参加。请使用微信邀请卡或对应的码。</view>
+   <view class="row space"><view class="outline flex" bindtap="cloudEntry" data-id="applyTeam">小组申报</view><view class="outline flex" bindtap="cloudEntry" data-id="join">加入课堂</view><view class="outline flex" bindtap="cloudEntry" data-id="judgeJoin">加入评审</view></view>
+   <view wx:if="{{internal}}" class="space">教师请使用上方「扫码登录网页版」，在电脑管理自己发起的云端活动。</view>
+   <view class="space">电脑工作台发出的局域网邀请只能在同一内网使用，不会自动转成微信云端活动。请勿向公网开放工作台端口。</view>
+  </view>
+ </view>
+ <view class="hint" wx:if="{{browser}}">这是电脑工作台的参与入口，仅适用于同一局域网。异地参与请使用讲师在微信小程序里发出的云端邀请。</view>
+</block>
+</view>

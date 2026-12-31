@@ -1,0 +1,44 @@
+.hub{padding:24rpx var(--space) 80rpx;min-height:100vh;box-sizing:border-box;background:linear-gradient(175deg,#e6effc,#f4f8ff 620rpx);overflow-wrap:anywhere}
+.intro{padding:10rpx 4rpx 30rpx}
+.intro-icon{width:96rpx;height:96rpx;margin-right:22rpx}
+.intro .sub{margin-top:6rpx}
+.search-wrap{position:sticky;top:0;z-index:2;padding:10rpx 0 16rpx;background:#e6effc}
+.searchbar{padding:0 26rpx;height:90rpx;border-radius:60rpx}
+.searchbar input{height:90rpx;margin-left:16rpx;font-size:29rpx}
+.clear{padding:22rpx 0 22rpx 22rpx}
+.filters{display:flex;justify-content:space-between;margin-top:17rpx}
+.filter{font-size:24rpx;line-height:62rpx;color:#3b4e73;flex:1;text-align:center}
+.chosen{background:#244cdd;color:white;border-radius:22rpx;font-weight:650}
+.group-title{padding:12rpx 4rpx 15rpx;min-height:62rpx;font-size:32rpx;font-weight:700}
+.group-title image:first-child{width:52rpx;height:52rpx;margin-right:16rpx}
+.group-title .chev{margin-left:8rpx}
+.collection{margin-bottom:24rpx}
+.menu{overflow:hidden}
+.menu-item{margin:0 30rpx;padding:25rpx 0;border-top:2rpx solid var(--line);gap:12rpx}
+.menu-item:first-child{border:none}
+.highlight{opacity:.6}
+.label{font-weight:650;font-size:30rpx}
+.menu-item .sub{margin-top:4rpx}
+.soon{background:#eff2f8;border-radius:10rpx;color:#586581;font-size:22rpx;padding:4rpx 12rpx}
+.empty{text-align:center;padding:66rpx 25rpx}
+.reading{padding:36rpx 32rpx;margin:16rpx 0 30rpx}
+.lesson{margin-top:36rpx}
+.blue{color:var(--blue)}
+.prose,.advice{color:#31466a;line-height:1.85;font-size:29rpx;margin-top:12rpx}
+.advice{background:var(--pale);padding:24rpx 26rpx;border-radius:20rpx;margin:30rpx 0}
+.button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:94rpx;background:#204bd6;color:white;font-weight:600;font-size:31rpx;border-radius:54rpx;margin-top:36rpx}
+.button:active{opacity:.76}
+.question{font-weight:700;font-size:38rpx;line-height:1.5;margin:26rpx 0 32rpx}
+.criterion{padding:24rpx 0;border-bottom:2rpx solid var(--line)}
+.criterion input{width:215rpx;height:78rpx;text-align:right;padding:0 18rpx;background:#f4f7fd;border-radius:15rpx}
+.tick{width:38rpx;height:38rpx;border:2rpx solid #bac9e5;border-radius:50%;margin-right:18rpx}
+.tick image{width:40rpx;height:40rpx}
+.option{padding:25rpx 24rpx;margin-top:20rpx;border-radius:22rpx;background:#f2f6fd}
+.correct{background:#def8ef;color:#076044}
+.wrong{background:#fff0ee;color:#ad3721}
+.fine{margin-top:28rpx;text-align:center}
+.reading textarea{border-radius:16rpx;background:#f4f7fd;box-sizing:border-box;padding:24rpx;width:100%;height:270rpx;margin:20rpx 0}
+.bar-chart{height:16rpx;background:var(--blue);border-radius:8rpx;margin-top:12rpx}
+.class-actions{gap:18rpx;margin-bottom:10rpx}
+.class-actions .button{margin:0;border-radius:20rpx;min-height:84rpx;font-size:29rpx}
+.class-actions .button:last-child{background:#e2edff;color:#1544bd}

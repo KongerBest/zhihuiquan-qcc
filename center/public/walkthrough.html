@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fc">
+<title>三分钟申报演练 · 质慧圈 QCC 助手</title>
+<link rel="stylesheet" href="/walkthrough.css">
+</head>
+<body>
+<header>
+ <div class="head">
+  <div class="brand"><img src="/brand.png" alt="">质慧圈<span>QCC 助手</span></div>
+  <div class="tools"><small><b></b>本机演练 · 仅用虚构资料</small><button id="restart" class="text" type="button"><span data-icon="restart"></span>重新开始</button></div>
+ </div>
+</header>
+<main>
+ <div class="intro"><div><h1>三分钟走完一次课题申报</h1><p>一个课题，两个视角。跟着高亮的窗口操作，另一边会同步变化。</p></div><div class="local">演练不联网，刷新可从头开始</div></div>
+ <nav id="steps" aria-label="演练进度"></nav>
+ <div id="tip" aria-live="polite"></div>
+ <div class="columns" id="surfaces"></div>
+ <section id="outcome" hidden></section>
+ <div class="bottom" id="footer"><div><strong>真实使用时</strong>　组长和讲师分别用自己的账号操作。</div><span>示例数据只在本页保留，下载文件会留在设备上。</span></div>
+ <noscript>请用启用了 JavaScript 的浏览器打开。</noscript>
+</main>
+<div id="error" role="alert" hidden></div>
+<script src="/shared.js"></script>
+<script src="/walkthrough.js"></script>
+</body>
+</html>

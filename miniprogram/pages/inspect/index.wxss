@@ -1,0 +1,8 @@
+@import "../../lib/work.wxss";
+.inspector .welcome{padding:42rpx 32rpx;margin-top:14rpx}
+.inspector .icon{width:102rpx;height:102rpx}
+.inspector .excerpt{font-size:28rpx}
+.inspector .see-pages{font-size:25rpx}
+.inspector .gray{background:#ebeff5;color:#5a6980}
+.inspector .topic{padding:26rpx 28rpx}
+.inspector textarea{height:204rpx}

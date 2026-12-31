@@ -1,0 +1,169 @@
+<view class="work studio">
+ <view class="panel" wx:if="{{blocked}}">班级记录暂时无法读取。请重新进入，原记录不会被覆盖。</view>
+ <block wx:if="{{ready&&mode==='main'}}">
+  <view class="strip school">
+   <view class="spread">
+    <picker class="narrow" range="{{names}}" value="{{selected}}" bindchange="changeClass">
+     <view class="sub">{{demo?'模拟课堂 · 可试用':'本机班级'}}　切换 ⌄</view>
+     <view class="big-label cut">{{classTitle}}</view>
+    </picker>
+    <view wx:if="{{!trial}}" class="blank" id="create-class" bindtap="create">＋ 新建班级</view>
+    <view wx:if="{{trial}}" class="sub">退出后清空</view>
+   </view>
+   <view class="spread meters">
+    <view class="flex" data-i="1" bindtap="nav"><view class="number">{{teams.length}}</view><view class="sub">圈组</view></view>
+    <view class="flex" data-i="1" bindtap="nav"><view class="number">{{attendance}}<text> / {{enrolled}}</text></view><view class="sub">出勤</view></view>
+    <view class="flex" data-i="2" bindtap="nav"><view class="number">{{corrections}}</view><view class="sub">待修改</view></view>
+    <view class="flex" data-i="3" bindtap="nav"><view class="number">{{closed}}</view><view class="sub">已结案</view></view>
+   </view>
+  </view>
+  <view class="row space">
+   <view class="choice flex" data-id="courses" bindtap="newTool">云端课堂</view>
+   <view class="choice flex" data-id="bank" bindtap="newTool">题库考试</view>
+   <view class="choice flex" data-id="caseManage" bindtap="newTool">案例管理</view>
+  </view>
+  <view class="row space" wx:if="{{!trial}}">
+   <view class="choice flex" data-id="apply" bindtap="newTool">申报管理</view>
+   <view class="choice flex" data-id="agenda" bindtap="newTool">我的待办</view>
+   <view class="choice flex" data-id="jury" bindtap="newTool">联席评审</view>
+  </view>
+  <view class="segments">
+   <view wx:for="{{tabs}}" wx:key="index" class="segment {{tab===index?'active':''}}" id="studio-{{index}}" data-i="{{index}}" bindtap="nav">{{item}}</view>
+  </view>
+  <block wx:if="{{tab===0}}">
+   <view class="panel">
+    <view class="spread"><view class="bold">分牌实战</view><text class="sub">完成 {{doneCount}} / {{rounds.length}} 轮</text></view>
+    <view class="stripe"><view wx:for="{{milestones}}" wx:key="index" class="dash {{item?'filled':''}}"></view></view>
+    <picker range="{{lessonNames}}" value="{{round}}" bindchange="changeRound"><view class="spread pad"><text class="big-label">{{lesson.number}}　{{lesson.title}}</text><text class="blue small">换环节 ⌄</text></view></picker>
+    <include src="../../lib/timer.wxml"/>
+    <view class="space pre">{{lesson.task}}</view>
+    <view class="well space"><view class="bold">本轮交付</view>{{lesson.output}}</view>
+    <view class="sub space">老师可以追问</view>
+    <view class="bold">{{lesson.question}}</view>
+    <view class="solid space" bindtap="complete">{{doneRound?'已完成 · ':''}}{{round===5?'结束本轮，查看复盘':'完成本轮，进入下一项'}}</view>
+   </view>
+   <view class="row">
+    <view class="outline flex" data-k="team" bindtap="draw">随机抽组</view>
+    <view class="outline flex" data-k="person" bindtap="draw">出勤点名</view>
+    <view class="outline flex" bindtap="toQuiz">随堂测验</view>
+   </view>
+   <view wx:if="{{drawn}}" class="panel center"><view class="sub">请上台展示</view><view class="big-label blue">{{drawn}}</view></view>
+   <view class="section-title">小组积分</view>
+   <view class="panel">
+    <view class="row entry" wx:for="{{teams}}" wx:key="id">
+     <view class="flex bold">{{item.name}}</view>
+     <view class="count-btn" data-id="{{item.id}}" data-step="-1" bindtap="points">−</view>
+     <text class="points">{{item.points}}</text>
+     <view class="count-btn plus" data-id="{{item.id}}" data-step="1" bindtap="points">＋</view>
+    </view>
+   </view>
+  </block>
+  <block wx:if="{{tab===1}}">
+   <view class="spread"><view class="sub narrow">点名字标记出勤，蓝色表示已到。</view><view class="click" bindtap="openGroup">＋ 新增圈组</view></view>
+   <view class="panel" wx:for="{{teams}}" wx:key="id" wx:for-item="g">
+    <view class="spread"><view class="big-label flex">{{g.name}}</view><view class="click" data-id="{{g.id}}" bindtap="openGroup">编辑圈组 ›</view></view>
+    <view wx:if="{{g.projectNo}}" class="sub">{{g.projectNo}} · {{g.unit}}</view>
+    <view class="sub">{{g.title||'待选题'}} · {{kinds[g.kind]}}</view>
+    <view wx:if="{{g.people.length}}" class="selection">
+     <view class="choice {{item.here?'selected':''}}" wx:for="{{g.people}}" wx:key="index" data-id="{{g.id}}" data-i="{{index}}" bindtap="mark">{{item.name}}</view>
+    </view>
+    <view class="spread space"><text class="sub">{{g.present}} / {{g.people.length}} 人出勤</text>
+     <view class="click" wx:if="{{g.people.length}}" data-i="all" data-id="{{g.id}}" bindtap="mark">{{g.present===g.people.length?'取消全选':'全组到齐'}}</view>
+    </view>
+   </view>
+  </block>
+  <block wx:if="{{tab===2}}">
+   <view class="row">
+    <view wx:for="{{filters}}" wx:key="index" class="choice flex {{filter===index?'selected':''}}" bindtap="filter" data-i="{{index}}">{{item}}</view>
+   </view>
+   <view class="sub space">到期复查 {{dueCount}} 组 · 累计辅导 {{reviews}} 次</view>
+   <view class="panel team-card" wx:for="{{visible}}" wx:key="id" data-id="{{item.id}}" bindtap="coach" hover-class="press">
+    <view class="spread"><text class="bold flex cut">{{item.name}}</text><text class="mark {{item.finished?'passed':item.revision?'pending':''}}">{{item.status}}</text></view>
+    <view wx:if="{{item.projectNo}}" class="sub">{{item.projectNo}} · {{item.unit}}</view>
+    <view class="big-label mini-space">{{item.title||'填写课题，开始辅导'}}</view>
+    <view class="spread space"><text class="sub">{{item.stage}} · {{item.phase}} / 5</text><view class="blue small">{{item.due?item.due+' 复查':'辅导记录'}} ›</view></view>
+    <view class="stripe"><view class="dash {{item.phase>step?'filled':''}}" wx:for="{{[0,1,2,3,4]}}" wx:for-item="step" wx:for-index="si" wx:key="*this"></view></view>
+   </view>
+   <view wx:if="{{!visible.length}}" class="panel empty">当前没有符合条件的课题。</view>
+  </block>
+  <block wx:if="{{tab===3}}">
+   <view class="row"><view class="outline flex" bindtap="copyReport">复制培训总结</view><view class="solid flex" bindtap="exportClass">导出 Excel</view></view>
+   <view class="sub space">包含班级进度、辅导记录和复测数据。导出不含完整学员名单，请留意跟进人和评语中的个人信息。</view>
+   <view class="section-title">积分与复测</view>
+   <view class="sub">已复测 {{recorded}} / {{teams.length}} 组。请确保牌数和合格条件一致，结合分错数检查提速效果。</view>
+   <view wx:for="{{board}}" wx:key="id" class="panel">
+    <view class="spread"><text class="big-label flex">{{item.name}}</text><view class="blue bold">{{item.points}} 分</view></view>
+    <view class="spread space">
+     <view class="sub"><view>首轮 {{item.before||'—'}} 秒　复测 {{item.after||'—'}} 秒</view><view>分错 {{item.errorsBefore||'—'}} → {{item.errorsAfter||'—'}} 张</view></view>
+     <view class="choice" bindtap="result" data-id="{{item.id}}">记录用时</view>
+    </view>
+    <view wx:if="{{item.improvement}}" class="well mini-space">用时改善率 {{item.improvement}}<text wx:if="{{item.errorsBefore!==''&&item.errorsAfter!==''&&item.errorsAfter*1>item.errorsBefore*1}}" class="danger">　分错数上升，请复核</text></view>
+   </view>
+   <view class="danger pad center" wx:if="{{!demo}}" bindtap="deleteClass">删除本机班级</view>
+  </block>
+  <view class="sub center pad">{{demo?'体验班使用虚构数据，正式带课请新建班级。':'班级数据仅存本机，不会自动发给学员。'}}</view>
+ </block>
+ <block wx:if="{{mode==='create'}}">
+  <view class="click" bindtap="back">‹ 讲师工作台</view>
+  <view class="section-title">建立培训班</view>
+  <view class="panel">
+   <view class="bold">班级名称</view><input class="mini-space" value="{{className}}" data-k="className" bindinput="input" maxlength="46" placeholder="例如　春季 QCC 实战班"/>
+   <view class="bold space">学员名单（选填）</view>
+   <textarea class="mini-space" value="{{roster}}" maxlength="8000" data-k="roster" bindinput="input" placeholder="每行一位，或用逗号、顿号分隔。建议使用昵称或编号。"></textarea>
+   <view class="spread space"><text>圈组数量</text><input type="number" class="short" value="{{number}}" data-k="number" maxlength="2" bindinput="input"/></view>
+  </view>
+  <view class="sub">填写名单后自动随机均分。没有名单时先建空组，稍后可逐组编辑成员。数据只存本机。</view>
+  <view class="solid space" bindtap="saveClass">建班并分组</view>
+ </block>
+ <block wx:if="{{mode==='group'}}">
+  <view class="click" bindtap="cancelGroup">‹ 返回</view>
+  <view class="section-title">{{newGroup?'新增':'编辑'}}圈组</view>
+  <view class="panel">
+   <view class="bold">圈名</view><input class="mini-space" value="{{team.name}}" data-k="name" bindinput="groupInput" maxlength="36"/>
+   <view class="bold space">课题</view><input class="mini-space" value="{{team.title}}" data-k="title" bindinput="groupInput" placeholder="尚未选题可留空" maxlength="100"/>
+   <picker range="{{kinds}}" wx:if="{{!team.log.length}}" value="{{team.kind}}" bindchange="kind"><view class="click">{{kinds[team.kind]}} ⌄</view></picker>
+   <view class="sub space" wx:if="{{team.log.length}}">{{kinds[team.kind]}} · 已有记录，类型锁定</view>
+   <view class="bold space">成员名单</view>
+   <textarea class="mini-space" maxlength="8000" value="{{roster}}" data-k="roster" bindinput="input" placeholder="每行一位。更改名字后需重新标记该成员的出勤。"></textarea>
+  </view>
+  <view class="solid" bindtap="saveGroup">保存圈组</view>
+ </block>
+ <block wx:if="{{mode==='coach'}}">
+  <view class="spread"><view class="click" bindtap="back">‹ 辅导列表</view><view class="click" bindtap="openGroup" data-id="{{team.id}}">编辑圈组</view></view>
+  <view class="strip">
+   <view class="sub">{{team.name}} · {{kinds[team.kind]}}</view><view class="big-label mini-space">{{team.title||'待选题'}}</view>
+   <view class="stripe"><view wx:for="{{stages}}" wx:key="title" class="dash {{index<team.phase?'filled':''}}"></view></view>
+   <view class="spread mini-space"><text>已通过 {{team.phase}} / 5</text><text class="sub">{{team.stage}}</text></view>
+  </view>
+  <view class="panel" wx:if="{{stage}}">
+   <view wx:if="{{!team.title}}" class="pad"><input data-k="fastTitle" value="{{fastTitle}}" bindinput="input" placeholder="本组课题名称" maxlength="100"/></view>
+   <view class="big-label">{{stage.title}}</view>
+   <view class="mini-space">{{stage.question}}</view>
+   <view class="sub mini-space">建议核对　{{stage.evidence}}</view>
+   <view wx:if="{{team.revision}}" class="well space">上次要求　{{history[0].note}}</view>
+   <view class="bold space">本轮材料与证据</view><textarea class="mini-space" data-k="proof" maxlength="600" bindinput="input" value="{{proof}}" placeholder="例如　第 12 页有分班次对照表，未给出样本数。"></textarea>
+   <view class="spread space"><text class="bold">辅导意见</text><view class="click" bindtap="addTip">＋ 插入建议</view></view>
+   <textarea data-k="note" maxlength="800" bindinput="input" value="{{note}}" placeholder="写清下一次需要补什么，如何验证。"></textarea>
+   <view class="spread space"><view class="sub">跟进人</view><input class="short" value="{{owner}}" data-k="owner" bindinput="input" maxlength="24" placeholder="可选"/></view>
+   <view class="spread pad"><view class="sub">退回时的复查日</view><picker mode="date" start="{{today}}" value="{{due}}" bindchange="date"><view class="click">{{due}} ⌄</view></picker></view>
+   <view class="row"><view class="outline flex" data-k="fix" bindtap="log">退回修改</view><view class="solid flex" data-k="pass" bindtap="log">本环节通过</view></view>
+  </view>
+  <view class="spread pad">
+   <view wx:if="{{team.phase>0}}" class="click" bindtap="reopen">重开上一环节</view>
+   <view wx:if="{{!demo&&team.title}}" class="click" bindtap="review">新建发表评分 ›</view>
+  </view>
+  <view class="section-title">辅导记录 · {{history.length}}</view>
+  <view class="panel" wx:for="{{history}}" wx:key="index">
+   <view class="spread"><text class="bold">{{item.stage}}</text><text class="mark">{{item.state}}</text></view>
+   <view class="sub mini-space">{{item.when}}　{{item.owner}}</view>
+   <view class="pre space">{{item.proof}}</view><view class="pre mini-space blue">{{item.note}}</view>
+   <view class="spread mini-space"><text class="sub">{{item.due?'复查 '+item.due:''}}</text><view class="click" data-i="{{index}}" bindtap="copyOne">复制本次反馈</view></view>
+  </view>
+ </block>
+ <block wx:if="{{mode==='measure'}}">
+  <view class="click" bindtap="back">‹ 课堂复盘</view>
+  <view class="section-title">{{team.name}} · 分牌实测</view>
+  <view class="panel"><view class="spread entry" wx:for="{{samples}}" wx:key="field"><text>{{item.name}}</text><input class="short" value="{{measures[item.field]}}" type="digit" maxlength="9" data-k="{{item.field}}" bindinput="measure" placeholder="未测"/></view></view>
+  <view class="solid" bindtap="saveMeasures">保存记录</view>
+ </block>
+</view>

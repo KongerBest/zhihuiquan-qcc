@@ -1,0 +1,38 @@
+<view class="work agenda">
+ <view class="spread top">
+  <view class="kicker">{{local?'本机演示':'我的记录'}}　·　{{date}}</view>
+  <view class="blue small" wx:if="{{!preview}}" bindtap="mode">{{local?'回到我的记录':'体验示例'}}</view>
+  <view class="blue small" bindtap="refresh">{{busy?'更新中…':'刷新'}}</view>
+ </view>
+ <view class="strip">
+  <view class="tagline">质慧圈　/　{{roles[role]}}</view>
+  <view class="headline">我的待办</view>
+  <view class="row metrics">
+   <view class="flex"><view class="big-label">{{total}}</view>待办事项</view>
+   <view class="flex"><view class="big-label">{{late}}</view>已逾期</view>
+   <view class="flex"><view class="big-label">{{today}}</view>今天到期</view>
+  </view>
+ </view>
+ <view class="segments"><view class="segment {{role===index?'active':''}}" wx:for="{{roles}}" wx:key="index" data-i="{{index}}" bindtap="role">{{item}}</view></view>
+ <view class="hint">{{scope}}　{{notes}}</view>
+ <view class="alert" wx:if="{{error}}">{{error}}</view>
+ <view class="choices"><view class="choice mini {{filter===index?'on':''}}" wx:for="{{tags}}" wx:key="index" data-i="{{index}}" bindtap="filter">{{item}}</view></view>
+ <view class="panel empty" wx:if="{{!count}}">{{busy?'正在核对记录…':error?'目前没有可显示的事项':'当前筛选下没有待办'}}</view>
+ <view class="panel" wx:if="{{count}}">
+  <view class="entry" wx:for="{{list}}" wx:key="i" data-i="{{index}}" bindtap="visit">
+   <view class="spread"><view class="mark {{item.hot?'pending':''}}">{{item.type}}</view><view class="small {{item.hot?'danger':'blue'}}">{{item.dueText}}　›</view></view>
+   <view class="bold mini-space">{{item.title}}</view>
+   <view class="hint">{{item.desc}}{{item.hot&&item.due?'　'+item.due:''}}</view>
+  </view>
+  <view class="outline" wx:if="{{count>slice}}" bindtap="more">继续加载 · {{count}} 项</view>
+ </view>
+ <view class="panel" wx:if="{{count}}">
+  <view class="row"><view class="outline flex" id="task-xlsx" bindtap="xlsx">导出待办清单</view><view class="solid flex" id="task-ics" wx:if="{{hasDate}}" bindtap="ics">导出日历</view></view>
+  <view class="hint" wx:if="{{hasDate}}">日历文件只包含设定了日期的事项。导入后为独立副本，计划变动后请重新核对。</view>
+  <view wx:if="{{hasDate}}" class="label2 space">日历提醒 · 北京时间</view>
+  <view wx:if="{{hasDate}}" class="choices"><view wx:for="{{alarms}}" wx:key="index" class="choice mini {{alarm===index?'on':''}}" data-i="{{index}}" bindtap="setAlarm">{{item}}</view></view>
+  <view wx:if="{{hasDate&&alarm}}" class="hint">只给未来的提醒时间写入闹钟，实际提醒取决于导入的日历应用和通知权限。</view>
+  <view class="choice {{withNames?'on':''}}" wx:if="{{hasDate}}" bindtap="titleMode">{{withNames?'已选 · 日历显示课题名':'日历中附上课题名（选填）'}}</view>
+ </view>
+ <view class="hint">按北京时间统计。切换入口只改变待办视图。{{local?'演示内容与真实资料分开。':'电脑局域网活动请从原邀请重新进入。'}}</view>
+</view>

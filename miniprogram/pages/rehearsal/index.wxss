@@ -1,0 +1,34 @@
+@import "../../lib/work.wxss";
+.tour .tour-top{padding:6rpx 6rpx 24rpx}
+.tour .track{display:flex;background:white;border:2rpx solid #e4ebf6;border-radius:28rpx;padding:22rpx 6rpx}
+.tour .stop{position:relative;flex:1;color:#5c6f89;text-align:center;font-size:22rpx;font-weight:600}
+.tour .spot{display:flex;justify-content:center;align-items:center;margin:0 auto 10rpx;background:#edf2f8;width:45rpx;height:45rpx;border-radius:50%;font-size:25rpx}
+.tour .stop:not(:last-child):after{content:"";position:absolute;width:44%;left:78%;top:22rpx;height:4rpx;background:#e6edf5;border-radius:4rpx}
+.tour .stop.here{color:#174cc5}
+.tour .here .spot{background:#2055cd;color:white;box-shadow:0 0 0 7rpx #e4efff}
+.tour .passed-step{color:#047561}
+.tour .passed-step .spot{color:#057762;background:#d6f5e9}
+.tour .role-hint{margin:26rpx 6rpx 22rpx}
+.tour .tag-role{color:#194fbf;background:#dae8ff;padding:7rpx 17rpx;border-radius:13rpx;font-size:25rpx;font-weight:700}
+.tour .trainer .tag-role{background:#e5e7ff;color:#3d42b2}
+.tour .complete .tag-role{background:#d5f4e8;color:#087359}
+.tour .tip-text{margin-top:10rpx;font-size:26rpx;color:#496178;line-height:1.55}
+.tour .panel{margin-top:20rpx;padding:26rpx 30rpx}
+.tour .sheet-head{border-bottom:2rpx solid #eaf0fa;padding-bottom:16rpx}
+.tour .surface{width:52rpx;height:52rpx}
+.tour .stats{display:flex;text-align:center;border-radius:18rpx;background:#f5f8fc;margin-top:18rpx;padding:16rpx 0;font-size:23rpx;color:#58708c}
+.tour .stats>view{flex:1}
+.tour .stats>view+view{border-left:2rpx solid #dfe7f2}
+.tour .stat{margin-top:4rpx;font-size:36rpx;font-weight:700}
+.tour .sheet-title{font-size:33rpx;font-weight:700;padding:20rpx 0 6rpx}
+.tour .code-line{color:#1450ac;margin-top:10rpx;font-size:26rpx;font-weight:600}
+.tour .note-area{border-radius:18rpx;background:#f3f7fc;font-size:27rpx;white-space:pre-wrap;line-height:1.6;padding:17rpx 20rpx;margin-top:19rpx;color:#27405f}
+.tour .note-head{font-size:25rpx;font-weight:700;color:#3e5f87;margin-bottom:5rpx}
+.tour .note-area.ask{background:#fff4e4}
+.tour .ask .note-head{color:#965317}
+.tour .note-area.green{background:#e5f8ef}
+.tour .green .note-head{color:#076854}
+.tour .edit-top{margin:22rpx 0 12rpx}
+.tour textarea.editor{background:#fff;border:2rpx solid #c3d4ed;min-height:148rpx;line-height:1.65;font-size:27rpx;padding:14rpx 18rpx;border-radius:17rpx}
+.tour .file-row{border-bottom:2rpx solid #eaf0fa;padding:24rpx 0;font-size:27rpx}
+.tour .footnote{margin:0 8rpx;line-height:1.65}

@@ -1,0 +1,10 @@
+<view class="clock spread {{timer.over?'overtime':timer.near?'last':''}}">
+ <picker range="{{minutes}}" value="{{timer.index}}" bindchange="timeChoice">
+  <view class="clock-value">{{timer.over?'超时 ':''}}{{timer.text}}</view>
+  <view class="clock-name">{{clockLabel}} · {{timer.minutes}} 分钟 ⌄</view>
+ </picker>
+ <view class="row clock-keys">
+  <view class="clock-reset" bindtap="resetTimer" hover-class="press">重置</view>
+  <view class="clock-button" bindtap="toggleTimer" hover-class="press">{{timer.running?'暂停':timer.paused?'继续':'开始'}}</view>
+ </view>
+</view>

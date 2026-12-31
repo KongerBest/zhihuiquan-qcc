@@ -1,0 +1,8 @@
+@import "../../lib/work.wxss";
+@import "../../lib/v2.wxss";
+.agenda .top{margin:6rpx 0 24rpx}
+.agenda .metrics{margin-top:24rpx;font-size:24rpx}
+.agenda .metrics .flex+.flex{padding-left:30rpx;border-left:2rpx solid #ffffff47}
+.agenda .metrics .big-label{font-size:44rpx;line-height:1.25;margin-bottom:5rpx}
+.agenda .choices{gap:8rpx}
+.agenda .choices .mini{font-size:24rpx;padding:0 15rpx}

@@ -1,0 +1,357 @@
+<view class="work apply">
+ <view class="alert" wx:if="{{syncLost&&!local}}">暂时无法同步，当前显示上次结果。联网后自动重试，也可下拉刷新。</view>
+ <view class="spread bar-top">
+  <view class="row">
+   <view wx:if="{{mode!=='landing'}}" class="click go-back" bindtap="back">‹ {{mode==='detail'&&manager?'申报列表':mode==='settings'&&existing?'活动管理':'申报中心'}}</view>
+   <view class="env {{local?'offline':''}}"><view class="dot"></view>{{link?'电脑课堂':local?'本机演示':'微信云端'}}</view>
+  </view>
+  <view wx:if="{{mode==='landing'&&!preview&&!link}}" class="click demo-toggle" bindtap="switchMode">{{local?'回到云端':'体验示例'}} ›</view>
+  <view wx:if="{{mode==='manage'||mode==='detail'||(mode==='landing'&&preview)}}" class="click" bindtap="refresh">刷新</view>
+ </view>
+ <view class="notice trouble" wx:if="{{error}}">{{error}}<text wx:if="{{mode==='landing'||mode==='manage'||mode==='detail'}}" class="tap-text" bindtap="refresh">刷新核对</text></view>
+ <view class="notice success" wx:if="{{hint}}">{{hint}}</view>
+ <block wx:if="{{mode==='landing'}}">
+  <view wx:if="{{!link}}" class="segments roles">
+   <view class="segment {{role===index?'active':''}}" wx:for="{{roles}}" wx:key="index" id="role-{{index}}" bindtap="role" data-role="{{index}}">{{item}}</view>
+  </view>
+  <view wx:if="{{!link}}" class="spread tutorial" hover-class="press" id="practice-apply" bindtap="practice">
+   <view class="row"><image src="/assets/task.png"/>三分钟申报演练</view><view class="blue small">一人试两种角色　›</view>
+  </view>
+  <view wx:if="{{local}}" class="small muted demo-label">切换上方两个入口体验双方操作。仅供练习，请勿填写真实资料。</view>
+  <block wx:if="{{role===0}}">
+   <view class="strip lead-card">
+    <image src="/assets/apply.png" mode="aspectFit" class="art"/>
+    <view class="lead-title">发起课题申报</view>
+    <view class="sub">发活动码收件，统一审核编号</view>
+    <view id="new-event" class="blank" bindtap="openSettings">＋ 新建活动</view>
+   </view>
+   <view class="spread section-title"><view>我发起的活动</view><view class="small muted">{{activities.length}} 场</view></view>
+   <view wx:for="{{activities}}" wx:key="code" class="panel event-card" data-code="{{item.code}}" bindtap="openManage" hover-class="press">
+    <view class="spread"><view class="bold flex">{{item.name}}</view><view class="mark {{item.open?'passed':item.paused?'gray':'pending'}}">{{item.status}}</view></view>
+    <view class="sub mini-space">{{item.kind}}　·　申报至 {{item.end}}</view>
+    <view class="dashboard">
+     <view><view class="num">{{item.stats.total}}</view>已申报</view>
+     <view><view class="num amber">{{item.stats.pending}}</view>待审核</view>
+     <view><view class="num">{{item.stats.returned}}</view>待修改</view>
+     <view><view class="num good">{{item.stats.approved}}</view>已立项</view>
+    </view>
+    <view class="spread mini-space"><view class="small muted">活动码 {{item.showCode}}</view><view class="blue small">进入管理 ›</view></view>
+   </view>
+   <view class="panel guide" wx:if="{{!activities.length&&loadingDone}}">
+    <view class="bold">第一次收申报？</view>
+    <view class="line-step"><text>1</text>新建活动，设置截止日和各部门应报数</view>
+    <view class="line-step"><text>2</text>把活动码或小程序邀请卡发给组长</view>
+    <view class="line-step"><text>3</text>在这里审核、退回修改、导出台账</view>
+    <view class="outline space try-demo" wx:if="{{!local}}" bindtap="switchMode">先用 4 份示例走一遍</view>
+   </view>
+   <view class="sub pad center">只有本场发起人可以查看和审核全场申报。</view>
+  </block>
+  <block wx:if="{{role===1}}">
+   <view wx:if="{{link}}" class="solid space" bindtap="join">本场申报 · 填写新表</view>
+   <view wx:if="{{!link}}" class="panel join-box">
+    <view class="big-label">输入活动码</view>
+    <view class="sub">向老师索取 12 位活动码，或直接粘贴整段邀请。</view>
+    <input id="invite-code" class="space" maxlength="900" placeholder="粘贴活动码或整段邀请" value="{{invite}}" bindinput="field" data-k="invite"/>
+    <view wx:if="{{!local}}" class="outline space" bindtap="scanEvent">扫描活动码</view>
+    <view class="solid space" id="join-code" bindtap="join">查找活动</view>
+    <view class="click center mini-space" wx:if="{{local}}" bindtap="demoJoin">用示例活动码填报 ›</view>
+   </view>
+   <block wx:if="{{drafts.length}}">
+    <view class="section-title">本机草稿</view>
+    <view class="panel">
+     <view wx:for="{{drafts}}" wx:key="index" class="entry">
+      <view class="bold">{{item.form.title||item.form.team||item.name}}</view>
+      <view class="sub">{{item.name}} · {{item.time}}</view>
+      <view class="spread">
+       <view class="click danger" data-code="{{item.code}}" data-id="{{item.id}}" bindtap="clearDraft">删除草稿</view>
+       <view class="click resume-draft" data-code="{{item.code}}" data-id="{{item.id}}" bindtap="resume">继续填写 ›</view>
+      </view>
+     </view>
+    </view>
+   </block>
+   <view class="spread section-title"><view>我的申报</view><view class="click" bindtap="refresh">刷新进展</view></view>
+   <view class="panel empty" wx:if="{{!mine.length&&loadingDone}}">提交后，可在这里查看审核结果。</view>
+   <view class="panel mine-row" wx:for="{{mine}}" wx:key="id" bindtap="openRow" data-code="{{item.code}}" data-id="{{item.id}}" hover-class="press">
+    <view class="spread"><view class="bold flex">{{item.title}}</view><view class="mark {{item.shade}}">{{item.badge}}</view></view>
+    <view class="sub mini-space">{{item.team}} · 第 {{item.round}} 次申报</view>
+    <view class="spread mini-space"><view class="small muted">{{item.serial||item.time}}</view><view class="blue small">{{item.state==='returned'?'查看意见并修改':'查看进展'}} ›</view></view>
+   </view>
+  </block>
+  <view wx:if="{{local}}" id="reset-demo" class="click center pad" bindtap="resetDemo">恢复 4 份示例</view>
+ </block>
+ <block wx:if="{{mode==='settings'}}">
+  <view class="spread"><view class="section-title">{{existing?'修改活动':'新建申报活动'}}</view><view wx:if="{{local&&!existing}}" class="click" bindtap="sampleSettings">填入示例</view></view>
+  <view class="panel">
+   <view class="label first">活动名称 <text>*</text></view>
+   <input id="event-name" placeholder="例：第 18 届 QCC 课题征集" maxlength="54" value="{{settings.name}}" data-k="name" bindinput="settingField"/>
+   <view class="label">申报场景</view>
+   <view class="row"><view wx:for="{{kinds}}" wx:key="index" class="choice flex {{settings.kind===item?'selected':''}}" bindtap="settingField" data-k="kind" data-v="{{item}}">{{item}}</view></view>
+   <view class="label">立项编号前缀 <text>*</text></view>
+   <input maxlength="18" value="{{settings.prefix}}" data-k="prefix" bindinput="settingField" placeholder="例：QC18"/>
+   <view class="sub mini-space">本场按审核通过顺序编号，如 {{settings.prefix||'QC18'}}-001。建议每届使用不同前缀。</view>
+   <view class="row">
+    <view class="flex"><view class="label">首次申报截止日</view><picker mode="date" value="{{settings.end}}" data-k="end" bindchange="settingField"><view class="picker-field">{{settings.end}} ﹀</view></picker></view>
+    <view class="flex"><view class="label">退回补正截止日</view><picker mode="date" value="{{settings.fixEnd}}" start="{{settings.end}}" data-k="fixEnd" bindchange="settingField"><view class="picker-field">{{settings.fixEnd}} ﹀</view></picker></view>
+   </view>
+   <view class="sub mini-space">均按北京时间当日 23:59 截止。</view>
+  </view>
+  <view class="panel">
+   <view class="label first">{{settings.kind==='供应商'?'供应商':'部门'}}应报数 <text class="optional">选填</text></view>
+   <view class="sub">每行写名称和数量，可直接粘贴 Excel 两列。填好后组长从名单选择，留空则自行填写。</view>
+   <textarea class="mini-space" id="targets" maxlength="4900" value="{{settings.targets}}" bindinput="settingField" data-k="targets" placeholder="例：装配一部 3"></textarea>
+   <view class="label">填报说明 <text class="optional">选填</text></view>
+   <textarea value="{{settings.memo}}" maxlength="450" data-k="memo" bindinput="settingField" placeholder="说明本次征集范围、选题要求和注意事项"></textarea>
+  </view>
+  <view class="footbar row"><view class="outline" bindtap="back">取消</view><view class="solid flex" id="save-event" bindtap="saveSettings">{{existing?'保存设置':local?'创建演示活动':'创建并生成活动码'}}</view></view>
+ </block>
+ <block wx:if="{{mode==='manage'&&event}}">
+  <view class="strip summary-card">
+   <view class="spread"><view class="big-label flex">{{event.name}}</view><view class="light-tag">{{event.status}}</view></view>
+   <view class="sub mini-space">申报至 {{event.end}}　·　补正至 {{event.fixEnd}}</view>
+   <view class="dashboard dashboard-main">
+    <view><view class="num">{{stats.total}}</view>实报组数</view>
+    <view><view class="num">{{stats.goal||'—'}}</view>应报组数</view>
+    <view><view class="num">{{stats.goal?stats.short:'—'}}</view>还差组数</view>
+    <view><view class="num">{{stats.persons}}</view>参与人次</view>
+   </view>
+   <view class="spread code-bar" bindtap="copy" data-k="code"><view>活动码　<text class="code-number">{{event.showCode}}</text></view><text class="small">复制</text></view>
+  </view>
+  <view class="row action-bar">
+   <button wx:if="{{shareable}}" class="solid flex" open-type="share">微信邀请</button>
+   <view wx:if="{{!shareable}}" class="solid flex" bindtap="copy" data-k="invite">复制邀请</view>
+   <view class="blank flex" id="more-actions" bindtap="select" data-k="expand">{{expanded?'收起操作':'设置与导出'}} {{expanded?'⌃':'﹀'}}</view>
+  </view>
+  <view class="panel ops" wx:if="{{expanded}}">
+   <view class="row"><view class="choice flex" data-edit="1" bindtap="openSettings">活动设置</view><view class="choice flex" id="pause" bindtap="pause">{{event.paused?'恢复收件':'暂停收件'}}</view><view class="choice flex" data-k="invite" bindtap="copy">复制邀请</view></view>
+   <view class="click center" bindtap="reuse">沿用本场设置新建下一期</view>
+   <block wx:if="{{stats.total}}">
+    <view class="row sub space" data-k="contacts" bindtap="select"><view class="tick {{hasContacts?'checked':''}}">{{hasContacts?'✓':''}}</view>在导出文件中包含电话和工号</view>
+    <view class="solid space" id="export-apply" bindtap="exportList">导出本场全部 {{stats.total}} 份申报</view>
+    <view class="outline mini-space" wx:if="{{event.schemaVersion>=3&&stats.pending}}" bindtap="importAdvice" id="import-advice">导入电脑审核建议</view>
+    <view class="outline mini-space" wx:if="{{stats.approved}}" bindtap="importClass" id="import-class">导入讲师工作台 · {{stats.approved}} 组已立项</view>
+    <view class="sub mini-space">含申报台账、部门进度、成员分工与审核记录。</view>
+   </block>
+   <block wx:if="{{event.paused&&stats.total+stats.withdrawn<=3}}">
+    <view class="click danger space" bindtap="toggleDiscard">清理空场或本人试填</view>
+    <block wx:if="{{discardOn}}">
+     <view class="sub">仅限空场或本人试填不超过 3 组。只要有其他人提交过，就不能清理。</view>
+     <input class="mini-space" value="{{confirmName}}" data-k="confirmName" placeholder="手动输入完整活动名称" bindinput="field" maxlength="54"/>
+     <view class="click danger" bindtap="discard">永久删除该活动和本人试填</view>
+    </block>
+   </block>
+  </view>
+  <view class="segments" id="reg-tabs"><view wx:for="{{tabNames}}" wx:key="index" class="segment {{tab===index?'active':''}}" id="reg-tab-{{index}}" bindtap="select" data-k="tab" data-v="{{index}}">{{item}}</view></view>
+  <block wx:if="{{tab===0}}">
+   <view wx:if="{{event.schemaVersion>=3&&stats.pending}}" class="spread batch-link"><view class="small muted">{{batch?'点选待审小组，每次最多 10 组':'有 '+stats.pending+' 组待核对'}}</view><view class="click" bindtap="toggleBatch" id="batch">{{batch?'退出批量':'批量审核'}}</view></view>
+   <view wx:if="{{!batch}}" class="filters row"><view wx:for="{{filters}}" wx:key="key" bindtap="select" data-k="filter" data-v="{{item.key}}" id="filter-{{item.key}}" class="status-filter {{filter===item.key?'selected-filter':''}}">{{item.name}} {{item.n}}</view></view>
+   <view class="row find-row"><image src="/assets/find.png"/><input id="list-search" value="{{query}}" data-k="query" bindinput="field" placeholder="搜课题、部门、小组、组长或编号" maxlength="90"/></view>
+   <view class="click" wx:if="{{unitPick}}" bindtap="select" data-k="unit">{{unitPick}} ×</view>
+   <view class="panel" wx:if="{{batch}}">
+    <view class="bold">已选 {{picks.length}} 组</view>
+    <view wx:if="{{batchSource}}" class="sub mini-space" id="batch-source">电脑建议{{batchSource}}，尚未审核。请核对下方已选小组和意见，再决定。</view>
+    <textarea id="batch-note" value="{{batchText}}" bindinput="field" data-k="batchText" maxlength="500" class="mini-space" placeholder="统一审核意见，退回时必填"></textarea>
+    <view class="row mini-space"><view class="outline flex" data-k="no" id="batch-back" bindtap="batchDecide">退回修改</view><view class="solid flex" data-k="yes" id="batch-pass" bindtap="batchDecide">通过立项</view></view>
+   </view>
+   <view class="panel empty" wx:if="{{!list.length}}">{{stats.total?'没有符合条件的申报':'等待组长提交，可先分享活动码。'}}</view>
+   <view wx:for="{{list}}" wx:key="id" bindtap="openRow" data-id="{{item.id}}" data-code="{{item.code}}" class="panel entry-row {{item.checked?'picked':''}}" hover-class="press">
+    <view class="spread"><view class="bold flex">{{item.title}}</view><view class="mark {{item.shade}}">{{item.badge}}</view></view>
+    <view class="sub mini-space">{{item.dept}} · {{item.team}} · {{item.leader}}等 {{item.size}} 人</view>
+    <view class="spread mini-space"><view class="small muted">{{item.serial||item.type}}　·　第 {{item.round}} 版</view><view class="click">{{batch?item.checked?'已选中 ✓':'点选本组':item.state==='pending'?'去审核 ›':'查看记录 ›'}}</view></view>
+   </view>
+   <view wx:if="{{searchSize>12}}" class="spread panel">
+    <view class="{{pageNumber>1?'click':'muted small'}}" bindtap="select" data-k="previous">上一页</view>
+    <view class="small muted">{{pageNumber}} / {{totalPages}} 页 · {{searchSize}} 组</view>
+    <view class="{{more?'click':'muted small'}}" bindtap="select" data-k="more">下一页</view>
+   </view>
+  </block>
+  <block wx:if="{{tab===2}}">
+   <view class="notice" wx:if="{{!event.schemaVersion}}">当前服务还未开启项目跟进。可返回申报中心，切换「体验示例」查看。</view>
+   <block wx:if="{{event.schemaVersion>=3}}">
+    <view class="panel" wx:if="{{stats.approved}}">
+     <view class="spread"><view class="bold">已立项 {{stats.approved}} 组</view><view class="click" id="flow-xlsx" bindtap="exportFlow">导出进度表</view></view>
+     <view class="row find-row"><image src="/assets/find.png"/><input id="project-search" value="{{query}}" data-k="query" bindinput="field" placeholder="搜课题、小组、部门、编号或责任人" maxlength="90"/></view>
+     <view class="flow-tabs"><view class="status-filter {{flowFilter===item.k?'selected-filter':''}}" wx:for="{{flowTabs}}" wx:key="k" bindtap="select" data-k="flow" data-v="{{item.k}}">{{item.name}} {{item.n}}</view></view>
+     <view class="outline space" id="start-jury" bindtap="jury">发起多人评审</view>
+    </view>
+    <view class="panel empty" wx:if="{{!projects.length}}">{{stats.approved?'没有符合条件的项目':'申报通过立项后，在这里跟进项目。'}}</view>
+    <view class="panel project-row" wx:for="{{projects}}" wx:key="id" bindtap="openPath" data-id="{{item.id}}">
+     <view class="spread"><view class="bold flex">{{item.team}}</view><view class="mark {{item.late?'backed':item.flowState==='submitted'?'pending':'passed'}}">{{item.late?'逾期 · ':''}}{{item.label}}</view></view>
+     <view class="content-text mini-space">{{item.title}}</view>
+     <view class="meter"><view class="full" style="width:{{item.progress+'%'}};"></view></view>
+     <view class="spread small muted"><view>{{item.phase}} / {{item.stepCount}}　{{item.phaseTitle}}</view><view class="blue">跟进 ›</view></view>
+     <view class="sub mini-space" wx:if="{{item.followBy||item.due}}">{{item.followBy}}　{{item.due?'复核 '+item.due:''}}</view>
+    </view>
+    <view wx:if="{{projectSize>12}}" class="spread panel">
+    <view class="{{pageNumber>1?'click':'muted small'}}" bindtap="select" data-k="previous">上一页</view>
+    <view class="small muted">{{pageNumber}} / {{totalPages}} 页 · {{projectSize}} 组</view>
+    <view class="{{more?'click':'muted small'}}" bindtap="select" data-k="more">下一页</view>
+   </view>
+   </block>
+  </block>
+  <block wx:if="{{tab===1}}">
+   <view class="panel">
+    <view class="spread"><view class="bold">{{event.external?'供应商':'部门'}}提报进度</view><view wx:if="{{stats.short}}" class="click" data-k="remind" bindtap="copy">复制催报清单</view></view>
+    <view class="sub mini-space">实报含待审核、待修改和已立项。各部门的缺口分别统计，超额不抵扣其他部门的缺口。</view>
+    <view class="entry progress-unit" wx:for="{{units}}" wx:key="dept" bindtap="select" data-k="unit" data-v="{{item.dept}}">
+     <view class="spread"><view class="bold flex">{{item.dept}}</view><view class="muted">{{item.count}} / {{item.goal||'—'}} 组</view><view class="mark {{item.short?'pending':item.goal?'passed':'gray'}}">{{item.goal?(item.short?'差 '+item.short+' 组':'已达标'):'未设目标'}}</view></view>
+     <view wx:if="{{item.goal}}" class="meter"><view class="{{item.short?'':'full'}}" style="width:{{item.rate+'%'}};"></view></view>
+     <view class="spread small muted mini-space"><view>待审核 {{item.pending}}　待修改 {{item.returned}}　已立项 {{item.approved}}</view><text class="blue">查看 ›</text></view>
+    </view>
+    <view wx:if="{{!units.length}}" class="empty">可在活动设置里填写部门和应报数。</view>
+   </view>
+  </block>
+ </block>
+ <block wx:if="{{mode==='invited'&&event}}">
+  <view class="strip">
+   <view class="spread"><view class="big-label flex">{{event.name}}</view><view class="light-tag">{{event.status}}</view></view>
+   <view class="sub mini-space">{{event.kind}}　·　{{event.showCode}}</view>
+  </view>
+  <view class="panel">
+   <view class="bold">填报说明</view>
+   <view class="sub pre space">{{event.memo||'请由一位组长统一提交本组资料。'}}</view>
+   <view class="well space">首次申报截止　{{event.end}}<view>退回补正截止　{{event.fixEnd}}</view></view>
+   <view class="sub space">本活动由发起人独立管理。请向老师核实活动码后再填写，勿提交保密资料。</view>
+   <view wx:if="{{event.open}}" id="begin-form" class="solid space" bindtap="begin">{{drafts.length?'继续本机草稿':'填写申报表'}}</view>
+   <view wx:if="{{!event.open}}" class="sub space">已暂停或结束新申报。补正请从「我的申报」打开原记录。</view>
+   <view class="click center mini-space" bindtap="landing">返回我的申报</view>
+  </view>
+ </block>
+ <block wx:if="{{mode==='form'&&event}}">
+  <view class="bold space">{{event.name}}</view>
+  <view class="row stepper"><view class="step {{index+1===step?'on':index+1<step?'done':''}}" wx:for="{{steps}}" wx:key="index"><text>{{index+1<step?'✓':index+1}}</text>{{item}}</view></view>
+  <view class="notice trouble" wx:if="{{record&&record.state==='returned'}}">退回意见　{{record.trail[record.trail.length-1].note}}</view>
+  <view class="panel" wx:if="{{step===1}}">
+   <view class="spread"><view class="big-label">课题信息</view><view class="click" id="fill-sample" wx:if="{{local&&!record}}" bindtap="fillSample">填入示例</view></view>
+   <view class="label">{{event.external?'公司名称':'一级部门'}} <text>*</text></view>
+   <picker wx:if="{{deptNames.length}}" bindchange="formField" data-k="dept" value="{{deptIndex}}" range="{{deptNames}}" id="unit-picker"><view class="spread picker-field"><text>{{form.dept||'选择所属单位'}}</text>﹀</view></picker>
+   <input wx:if="{{!deptNames.length}}" placeholder="填写完整名称" value="{{form.dept}}" maxlength="40" bindinput="formField" data-k="dept"/>
+   <view class="label">{{event.external?'所属部门':'二级部门'}} <text class="optional">选填</text></view>
+   <input placeholder="如生产部、装配车间" value="{{form.branch}}" maxlength="40" bindinput="formField" data-k="branch"/>
+   <view class="row">
+    <view class="flex"><view class="label">小组名称 <text>*</text></view><input placeholder="例：星火圈" value="{{form.team}}" maxlength="32" bindinput="formField" data-k="team"/></view>
+    <view class="flex"><view class="label">成立日期 <text>*</text></view><picker mode="date" end="{{today}}" value="{{form.founded}}" bindchange="formField" data-k="founded"><view class="picker-field">{{form.founded}} ﹀</view></picker></view>
+   </view>
+   <view class="label">课题类型</view>
+   <view class="row"><view class="choice flex {{form.type===item?'selected':''}}" wx:for="{{types}}" wx:key="index" data-v="{{item}}" data-k="type" bindtap="formField">{{item}}</view></view>
+   <view class="label">参赛赛道</view>
+   <view class="row tracks"><view class="choice {{form.track===item?'selected':''}}" wx:for="{{tracks}}" wx:key="index" data-v="{{item}}" data-k="track" bindtap="formField">{{item}}</view></view>
+   <view class="label">课题名称 <text>*</text></view>
+   <textarea class="title-field" placeholder="{{form.type==='创新型'?'例：研制可调式定位夹具':'例：缩短装配线换型时间'}}" value="{{form.title}}" maxlength="90" bindinput="formField" data-k="title"></textarea>
+   <view class="spread label"><view>选题理由 <text>*</text></view><view class="small muted">{{form.reason.length}} / 800</view></view>
+   <textarea id="reason" class="reason" placeholder="{{form.type==='创新型'?'谁提出了什么需求？现有做法的局限是什么？':'写清当前水平、数据来自哪里、对现场有什么影响'}}" value="{{form.reason}}" maxlength="800" bindinput="formField" data-k="reason"></textarea>
+  </view>
+  <view class="panel" wx:if="{{step===2}}">
+   <view class="spread"><view class="big-label">小组成员</view><view class="mark">含组长 {{memberCount}} 人</view></view>
+   <view class="label">组长姓名 <text>*</text></view>
+   <input data-k="leader" placeholder="填写组长姓名" bindinput="formField" maxlength="30" value="{{form.leader}}"/>
+   <view class="row">
+    <view class="flex">
+     <block wx:if="{{!event.external}}"><view class="label">组长工号</view><input data-k="staffNo" placeholder="选填" bindinput="formField" maxlength="30" value="{{form.staffNo}}"/></block>
+     <block wx:if="{{event.external}}"><view class="label">组长职务</view><input data-k="position" placeholder="选填" bindinput="formField" maxlength="30" value="{{form.position}}"/></block>
+    </view>
+    <view class="flex"><view class="label">电话或分机</view><input data-k="phone" placeholder="选填" bindinput="formField" maxlength="30" value="{{form.phone}}"/></view>
+   </view>
+   <view class="label">组员名单 <text class="optional">可从 Excel 粘贴</text></view>
+   <view class="sub">每行一人，不重复填写组长。依次填写姓名、分工和工号，后两项选填。</view>
+   <textarea data-k="members" class="reason mini-space" placeholder="例：小林，数据收集" value="{{form.members}}" maxlength="1800" bindinput="formField"></textarea>
+   <view class="row"><view class="flex"><view class="label">辅导员</view><input placeholder="选填" data-k="coach" bindinput="formField" maxlength="30" value="{{form.coach}}"/></view><view class="flex"><view class="label">部门负责人</view><input placeholder="选填" data-k="manager" bindinput="formField" maxlength="30" value="{{form.manager}}"/></view></view>
+   <block wx:if="{{event.external}}"><view class="label">参加 QC 工具类培训情况</view><picker range="{{trainOptions}}" value="{{trainIndex}}" data-k="trained" bindchange="formField"><view class="picker-field">{{form.trained||'选填'}} ﹀</view></picker></block>
+   <view class="label">小组口号</view><input data-k="slogan" placeholder="选填" bindinput="formField" maxlength="64" value="{{form.slogan}}"/>
+  </view>
+ </block>
+ <block wx:if="{{mode==='detail'&&record}}">
+  <view class="strip">
+   <view class="spread"><view class="big-label">{{record.badge}}</view><view class="light-tag">第 {{record.round}} 次申报</view></view>
+   <view class="big-label mini-space" wx:if="{{record.serial}}">{{record.serial}}</view>
+   <view class="sub mini-space">{{event.name}}</view>
+   <view class="sub">{{record.time}} 更新</view>
+  </view>
+  <view class="panel" wx:if="{{notice&&record.state==='pending'}}">
+   <view class="bold">审核结果提醒</view>
+   <view class="hint">仅用于本轮审核。微信订阅消息只显示处理结果，详细意见请到「我的申报」查看。</view>
+   <view class="outline mini-space" id="review-notice" bindtap="changeSubscription">{{notice.requested?'本轮已申请 · 取消提醒':'订阅本轮审核结果'}}</view>
+  </view>
+  <view class="solid space" id="open-path" bindtap="openPath" wx:if="{{event.schemaVersion>=3&&record.state!=='withdrawn'}}">{{record.state==='approved'?'项目进度与辅导':'申报附件'}} · {{record.files.length}} 份材料　›</view>
+  <view class="panel" wx:if="{{record.changes&&record.changes.length&&record.round>1}}">
+   <view class="bold">第 {{record.round}} 版修改对照</view>
+   <view class="entry" wx:for="{{record.changes}}" wx:key="key">
+    <view class="content-text">{{item.name}}</view>
+    <view class="sub pre">原　{{item.from}}</view>
+    <view class="pre good content-text">现　{{item.to}}</view>
+   </view>
+  </view>
+  <view wx:if="{{record.state==='returned'}}" class="notice trouble">
+   <view class="bold">修改意见</view><view class="pre mini-space">{{log[0].note}}</view>
+   <view class="small mini-space">{{event.fix?'补正至 '+event.fixEnd:'当前不能补正，请联系老师'}}</view>
+  </view>
+  <view class="notice success" wx:if="{{record.state==='approved'&&log[0].note}}">审核意见　{{log[0].note}}</view>
+  <view class="well space" wx:if="{{manager&&record.state==='pending'&&record.round>1}}"><view>本次修改　{{log[0].fields||'重新提交'}}</view><view wx:if="{{log[1]&&log[1].note}}">上次意见　{{log[1].note}}</view></view>
+ </block>
+ <block wx:if="{{mode==='detail'||(mode==='form'&&step===3)}}">
+  <view class="panel">
+   <view class="row"><text class="mark">{{form.type}}</text><text class="mark" wx:if="{{form.track!=='不分赛道'}}">{{form.track}}</text></view>
+   <view class="big-label space">{{form.title}}</view>
+   <view class="sub mini-space">{{form.dept}}{{form.branch?' · '+form.branch:''}}　/　{{form.team}}</view>
+   <view class="label">选题理由</view><view class="pre content-text">{{form.reason}}</view>
+   <view class="divider"></view>
+   <view class="spread"><view class="bold">{{form.team}} · {{teamList.length}} 人</view><view class="sub">{{form.founded}} 成立</view></view>
+   <view class="sub mini-space" wx:if="{{form.slogan}}">{{form.slogan}}</view>
+   <view wx:for="{{teamList}}" wx:key="index" class="spread member"><view class="flex">{{item.name}}</view><text class="sub">{{item.role}}</text><text class="small muted" wx:if="{{item.staff}}">{{item.staff}}</text></view>
+   <view class="sub mini-space" wx:if="{{form.phone}}">联系电话　{{form.phone}}</view>
+   <view class="sub mini-space" wx:if="{{form.position}}">组长职务　{{form.position}}</view>
+   <view class="sub mini-space" wx:if="{{form.manager}}">部门负责人　{{form.manager}}</view>
+   <view class="sub mini-space" wx:if="{{form.coach}}">辅导员　{{form.coach}}</view>
+   <view class="sub mini-space" wx:if="{{form.trained}}">QC 培训　{{form.trained}}</view>
+  </view>
+ </block>
+ <block wx:if="{{mode==='form'}}">
+  <view class="panel" wx:if="{{step===3}}">
+   <view class="bold">提交前请确认</view>
+   <view class="sub mini-space">{{link?'申报将提交至所连电脑，供活动发起人查看与导出，草稿保存在本机。':local?'本次仅在这台设备演示，不向老师发送。':'申报内容会提交至本活动的微信云端，供活动发起人审核、联系及导出台账。草稿只保存在本机。'}}请不要填写保密信息。</view>
+   <view wx:if="{{!local&&!link}}" class="sub mini-space">姓名、成员分工、课题和所选材料将与微信身份关联。电话、工号选填。申请更正或删除请联系发起人。案例教学另行授权。<text class="tap-text" bindtap="privacy">查看隐私保护指引</text></view>
+   <view class="row space" id="consent" bindtap="consent"><view class="tick {{consent?'checked':''}}">{{consent?'✓':''}}</view><view class="flex content-text">{{local?'我已核对示例资料':'我已核对资料，并已获相关成员同意'}}</view></view>
+  </view>
+  <view class="notice trouble" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{receiptPending}}" class="panel">
+   <view class="bold">上次提交尚未确认</view>
+   <view class="sub mini-space">先核对讲师是否已收件。核对只读取结果，不会再次提交。</view>
+   <view class="outline space" id="check-receipt" bindtap="verifyReceipt">核对收件</view>
+  </view>
+  <view class="row footbar">
+   <view class="click" id="draft" bindtap="saveDraft">存草稿</view>
+   <view class="outline" wx:if="{{step>1}}" bindtap="goStep" data-step="{{step-1}}">上一步</view>
+   <view class="solid flex" id="next-step" wx:if="{{step<3}}" bindtap="goStep" data-step="{{step+1}}">下一步</view>
+   <view class="solid flex {{consent?'':'inactive'}}" id="submit-apply" wx:if="{{step===3}}" bindtap="submit">{{local?'提交演示':record?'重新提交':'确认提交'}}</view>
+  </view>
+ </block>
+ <block wx:if="{{mode==='detail'&&record}}">
+  <view wx:if="{{manager&&record.state==='pending'}}" class="panel">
+   <view class="big-label">审核意见</view>
+   <view class="sub mini-space">退回时必填。点选常见意见后可继续编辑。</view>
+   <textarea id="opinion" class="space" value="{{note}}" bindinput="field" data-k="note" maxlength="500" placeholder="写明需要补充的证据或要修改的内容"></textarea>
+   <view class="selection">
+    <view wx:for="{{issueTexts}}" wx:key="index" data-i="{{index}}" class="choice reason-chip" bindtap="addReason">{{['现状数据','课题范围','成员分工','类型与部门'][index]}}</view>
+   </view>
+   <view class="notice trouble" wx:if="{{!event.fix}}">补正已暂停或截止，如需修改，请先恢复收件或延期。</view>
+  </view>
+  <view class="panel">
+   <view class="spread"><view class="bold">流转记录</view><view class="click" data-k="receipt" bindtap="copy">复制回执</view></view>
+   <view class="log-item" wx:for="{{log}}" wx:key="index">
+    <view class="spread"><view class="bold">{{item.action}}</view><view class="small muted">{{item.time}}</view></view>
+    <view class="sub pre" wx:if="{{item.note}}">{{item.note}}</view>
+    <view class="sub" wx:if="{{item.fields}}">已改　{{item.fields}}</view>
+   </view>
+   <view class="outline space" id="print-apply" bindtap="printForm">导出单组登记表 · A4 签字留档</view>
+  </view>
+  <view class="row footbar" wx:if="{{manager&&record.state==='pending'}}">
+   <view class="outline flex" id="return-app" data-op="return" bindtap="decide">退回修改</view><view class="solid flex" id="approve-app" data-op="approve" bindtap="decide">通过立项</view>
+  </view>
+  <view class="row footbar" wx:if="{{!manager||record.state!=='pending'}}">
+   <view class="outline" wx:if="{{!manager&&(record.state==='pending'||record.state==='returned')}}" id="withdraw" bindtap="withdraw">撤回</view>
+   <view wx:if="{{canEdit}}" class="solid flex" id="revise" bindtap="begin">修改后重交</view>
+   <view wx:if="{{manager&&record.state==='approved'&&!local}}" class="outline flex" bindtap="review">转入现场评审</view>
+   <view wx:if="{{!canEdit}}" class="solid flex" id="back-list" bindtap="back">{{manager?'返回列表':'我的申报'}}</view>
+  </view>
+ </block>
+ <view class="busy" wx:if="{{busy}}"><view>{{busyText}}…</view></view>
+</view>

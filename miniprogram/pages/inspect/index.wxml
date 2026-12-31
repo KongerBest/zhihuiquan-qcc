@@ -1,0 +1,77 @@
+<view class="work inspector">
+ <block wx:if="{{mode==='start'}}">
+  <view class="strip welcome">
+   <view class="big-label">成果报告核对</view>
+   <view class="sub mini-space">用关键词找页码，在原报告中核对证据，再整理反馈。</view>
+   <view class="blank space" id="pick-deck" bindtap="pick">{{loading?progress:local?'打开电脑上的 PPTX':'选择微信聊天中的 PPTX'}}</view>
+   <view wx:if="{{loading}}" class="sub center space" bindtap="cancel">停止读取</view>
+  </view>
+  <view class="well space danger" wx:if="{{warn}}">{{warn}}</view>
+  <view class="panel" wx:if="{{!loading}}">
+   <view class="row"><image class="icon" src="/assets/report.png"/><view class="flex"><view class="bold">先看一份示例</view><view class="sub">10 页 · 缩短装配线换型时间</view></view></view>
+   <view class="solid space" id="example-deck" bindtap="example">体验按页核对</view>
+   <view class="outline mini-space" id="open-manual" bindtap="manual">没有文件，使用手工自查清单</view>
+  </view>
+  <view class="panel">
+   <view class="bold">读取范围</view>
+   <view class="sub space">仅在本机读取幻灯片正文，关闭页面后清空。只导出你选定的意见和页码，不上传文件。</view>
+   <view class="sub space">图表、截图、备注和视频内容需要回到原文件核对。关键词只能辅助定位，不能证明材料合格。</view>
+   <view class="sub space">支持未加密的标准 PPTX，最多 300 页。旧版 PPT 请先另存为 PPTX。</view>
+  </view>
+ </block>
+ <block wx:if="{{mode==='check'}}">
+  <view class="spread"><view class="small muted">{{example?'示例报告':'仅在本机'}} · {{count}} 页</view><view bindtap="reset" class="click">结束核对</view></view>
+  <view class="big-label cut">{{title}}</view>
+  <view class="segments"><view class="segment {{tab===index?'active':''}}" id="inspect-tab-{{index}}" wx:for="{{tabs}}" wx:key="index" bindtap="tab" data-k="{{index}}">{{item}}{{index===2&&selected?' '+selected:''}}</view></view>
+  <block wx:if="{{tab===0}}">
+   <view class="row"><view class="choice flex {{index===kind?'selected':''}}" wx:for="{{kinds}}" wx:key="index" bindtap="changeKind" data-k="{{index}}">{{item}}</view></view>
+   <view class="panel">
+    <view class="bold">有关键词线索的环节　{{found}} / {{topics.length}}</view>
+    <view class="sub mini-space">这里只做定位。含图表或图片 {{linked}} 页，隐藏页 {{hidden}} 页。请结合原文件判断。</view>
+    <view wx:if="{{limited}}" class="sub danger mini-space">部分页面只读取了前 1.8 万字，请对照原文。</view>
+    <view wx:if="{{missing}}" class="click space" id="inspect-missing" data-i="-2" bindtap="goPages">有 {{missing}} 页未提取到文字，查看页码 ›</view>
+   </view>
+   <view class="panel topic" wx:for="{{topics}}" wx:key="name">
+    <view class="spread"><view class="bold">{{index+1}}　{{item.name}}</view><view class="mark {{item.n?'':'pending'}}">{{item.n?'定位到 '+item.n+' 页':'需人工定位'}}</view></view>
+    <view class="sub mini-space">{{item.tip}}</view>
+    <view class="spread space">
+     <view class="click flex see-pages" data-i="{{index}}" bindtap="goPages">{{item.n?'第 '+item.refs+' 页'+(item.extra?' 等':''):'去查原页'}} ›</view>
+     <view class="choice pick-issue {{item.chosen?'selected':''}}" data-i="{{index}}" bindtap="toggle">{{item.chosen?'✓ 已加入':'加入反馈'}}</view>
+    </view>
+   </view>
+   <view class="footbar" wx:if="{{selected}}"><view class="solid" data-k="2" bindtap="tab">整理 {{selected}} 条反馈</view></view>
+  </block>
+  <block wx:if="{{tab===1}}">
+   <view wx:if="{{!picked}}">
+    <view class="row mini-space"><input class="flex" id="page-term" bindinput="find" value="{{phrase}}" placeholder="搜全篇文字或输入页码" maxlength="48"/><view class="click" bindtap="goPages" data-i="-1">看全部</view></view>
+    <view class="sub space">{{phrase?'在全篇查找':filterName||'全部页面'}}　·　共 {{pageTotal}} 页</view>
+    <view wx:if="{{focus>=0}}" class="well mini-space">选中原页后，可将页码附到「{{topics[focus].name}}」的反馈中。</view>
+    <view class="panel empty" wx:if="{{!pages.length}}">未匹配到文字，请更换关键词或对照原图。</view>
+    <view class="panel page-hit" wx:for="{{pages}}" wx:key="page" data-page="{{item.page}}" bindtap="inspect" hover-class="press">
+     <view class="spread"><view class="bold">第 {{item.page}} 页</view><view class="row"><text class="mark gray" wx:if="{{item.hidden}}">隐藏页</text><text class="mark pending" wx:if="{{item.pictures}}">含图形</text><text class="blue">›</text></view></view>
+     <view class="sub mini-space">{{item.excerpt||'没有可提取的文字，请查看原页'}}</view>
+    </view>
+    <view wx:if="{{hasMore}}" class="outline space" bindtap="more">显示更多页</view>
+   </view>
+   <view wx:if="{{picked}}">
+    <view class="spread"><view class="click" bindtap="leave">‹ 返回检索</view><view class="bold">第 {{picked.page}} 页</view></view>
+    <view class="well space" wx:if="{{picked.pictures||!picked.text||picked.hidden}}">{{picked.hidden?'此页已隐藏。':''}}页面图表和图片请在原文件核对。</view>
+    <view class="panel pre excerpt">{{picked.text||'本页未提取到文字。'}}{{picked.truncated?'（以下内容请看原文）':''}}</view>
+    <view wx:if="{{focus>=0}}" class="solid" id="attach-page" data-page="{{picked.page}}" bindtap="pin">引用第 {{picked.page}} 页 · {{topics[focus].name}}</view>
+   </view>
+  </block>
+  <block wx:if="{{tab===2}}">
+   <view class="well">只整理你选中的意见。页码选填，输出不包含课件原文。</view>
+   <view class="panel empty" wx:if="{{!selected}}" data-k="0" bindtap="tab">还没有选定问题，返回环节列表 ›</view>
+   <block wx:for="{{topics}}" wx:key="name">
+    <view class="panel" wx:if="{{item.chosen}}">
+     <view class="spread"><view class="bold">{{item.name}}</view><view class="click danger" bindtap="toggle" data-i="{{index}}">移除</view></view>
+     <view class="row mini-space"><view class="sub">页码</view><input class="short" type="number" maxlength="3" data-k="page" data-i="{{index}}" value="{{item.page}}" bindinput="change" placeholder="选填"/><view class="click" data-i="{{index}}" bindtap="goPages">去定位 ›</view></view>
+     <textarea class="space" data-k="note" data-i="{{index}}" bindinput="change" value="{{item.note}}" maxlength="360"></textarea>
+    </view>
+   </block>
+   <view class="panel"><view class="bold">综合意见</view><textarea class="space" data-k="extra" bindinput="change" value="{{extra}}" maxlength="600" placeholder="补充其他需要核实的事项"></textarea></view>
+   <view class="footbar row"><view class="outline flex" bindtap="copy">复制反馈</view><view class="solid flex" id="export-notes" bindtap="exportNotes">导出 Excel</view></view>
+  </block>
+ </block>
+</view>

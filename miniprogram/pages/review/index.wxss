@@ -1,0 +1,19 @@
+@import "../../lib/work.wxss";
+.review .switch{color:#eff6ff;padding:10rpx 0;font-size:26rpx}
+.review .meter{background:#ffffff36;border-radius:10rpx;height:12rpx;overflow:hidden;margin-top:20rpx}
+.review .meter view{height:100%;background:#8ef2d4}
+.review .event{max-width:240rpx;font-size:27rpx;color:#2455c8}
+.review .form input{margin-bottom:15rpx}
+.review .choice{padding:0 16rpx}
+.review .max{min-width:52rpx}
+.review .criteria{padding-top:8rpx;padding-bottom:8rpx}
+.review .confirm{flex:1.7}
+.review .space input{background:white}
+.review .line{display:flex;align-items:center;justify-content:space-between;gap:14rpx}
+.review .head{font-size:33rpx;font-weight:700;margin:30rpx 0 14rpx}
+.review .card{background:white;border-radius:var(--radius);margin:20rpx 0;padding:26rpx 28rpx}
+.review .note,.review .hint{font-size:26rpx;color:var(--sub);line-height:1.7;margin-top:14rpx}
+.review .field{padding:20rpx 0}
+.review .field input{width:260rpx;text-align:center}
+.review .hero{background:#1647bf;color:white;border-radius:26rpx;padding:30rpx;font-size:30rpx;line-height:1.7}
+

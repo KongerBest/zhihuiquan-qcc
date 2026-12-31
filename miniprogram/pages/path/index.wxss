@@ -1,0 +1,7 @@
+@import "../../lib/work.wxss";
+@import "../../lib/v2.wxss";
+.journey .top{margin:8rpx 0 24rpx}
+.journey .strip .rail{background:#ffffff30;height:12rpx}
+.journey .strip .fill{background:#77efd0}
+.journey .segment{font-size:25rpx}
+.journey .floating{position:fixed;left:50%;bottom:80rpx;z-index:12;transform:translateX(-50%);padding:20rpx 28rpx;color:white;border-radius:20rpx;background:#13284bec;white-space:nowrap}

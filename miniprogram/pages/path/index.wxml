@@ -1,0 +1,126 @@
+<view class="work journey">
+ <view wx:if="{{syncLost}}" class="alert">暂时无法同步课题，已保留输入，联网后自动重试。</view>
+ <view class="spread top"><view class="kicker">{{link?'电脑课堂':local?'本机演示':'微信云端'}}　/　{{manager?'讲师':'小组'}}</view><view class="blue small" bindtap="reload">刷新</view></view>
+ <view class="alert" wx:if="{{error}}">{{error}}</view>
+ <view class="well mini-space" wx:if="{{hint}}">{{hint}}</view>
+ <block wx:if="{{r}}">
+  <view class="strip space">
+   <view class="tagline">{{r.serial||'申报材料'}}　·　{{r.team}}</view>
+   <view class="big-label">{{r.title}}</view>
+   <block wx:if="{{p}}">
+    <view class="spread sub"><view>{{p.label}}</view><view>已完成 {{p.index}} / {{p.count}}</view></view>
+    <view class="rail"><view class="fill" style="width:{{p.pct+'%'}};"></view></view>
+   </block>
+  </view>
+  <view class="segments" wx:if="{{p}}"><view class="segment {{index===tab?'active':''}}" wx:for="{{tabs}}" wx:key="index" data-i="{{index}}" id="path-tab-{{index}}" bindtap="tab">{{item}}</view></view>
+  <block wx:if="{{p&&tab===0}}">
+   <view class="panel">
+    <view class="spread"><view class="big-label flex">{{p.current?(p.index+1)+'　'+p.current.title:'成果评审'}}</view><view class="mark {{p.overdue?'pending':'passed'}}">{{p.overdue?'复核逾期':p.label}}</view></view>
+    <view class="sub mini-space">{{p.lead||r.leader}} 负责　{{p.due?'复核 '+p.due:p.status==='closed'?'已归档':'暂未指定复核日'}}</view>
+    <view wx:if="{{p.current}}" class="well space">{{p.current.guide}}<view class="mini-space">复核要点　{{p.current.question}}</view></view>
+    <block wx:if="{{focusLog}}">
+     <view class="label2">{{focusLog.actor}} · {{focusLog.action}}　{{focusLog.time}}</view>
+     <view class="note">{{focusLog.text}}</view>
+     <view wx:if="{{focusLog.materials}}" class="blue sub" data-i="2" bindtap="tab">材料　{{focusLog.materials}} ›</view>
+    </block>
+    <block wx:if="{{p.summary}}"><view class="label2">结题结论</view><view class="note">{{p.summary}}</view></block>
+    <view class="navlinks space">
+     <view class="blue small" bindtap="copy">复制跟进信息</view>
+     <view class="blue small" bindtap="exportOne">导出项目表</view>
+     <view class="blue small" bindtap="toggle" data-k="showSchedule" wx:if="{{manager&&p.status!=='closed'}}">{{showSchedule?'收起安排':'安排跟进'}}</view>
+    </view>
+   </view>
+   <view class="panel" wx:if="{{p.status!=='closed'&&(manager||p.status==='doing'||p.status==='revise')}}">
+    <view class="big-label">{{showSchedule?'安排跟进':p.status==='ready'?'结题结论':p.status==='submitted'?'讲师复核':manager&&!mine?'代录小组证据':'本步证据'}}</view>
+    <view wx:if="{{showSchedule}}" class="hint">安排会记入辅导记录，不改变当前步骤。</view>
+    <textarea wx:if="{{showSchedule}}" bindinput="field" data-k="request" value="{{request}}" maxlength="400" class="space" placeholder="写明下次复核的要求"></textarea>
+    <textarea wx:if="{{!showSchedule}}" bindinput="field" data-k="text" id="path-note" value="{{text}}" class="edit space" maxlength="{{p.status==='doing'||p.status==='revise'?1200:600}}" placeholder="{{p.status==='submitted'?'依据是否充分？请写明通过理由或修改建议。':p.status==='ready'?'写明结题评价、效果与后续复查安排':'记录本步数据、分析与结论，注明样本来源'}}"></textarea>
+    <block wx:if="{{manager&&(showSchedule||p.status==='submitted')}}">
+     <view class="label2">责任人</view><input bindinput="field" data-k="lead" value="{{lead}}" maxlength="30" placeholder="填写责任人"/>
+     <view class="label2">{{showSchedule?'复核日，留空可取消原安排':'下一步复核日，退回必填'}}</view>
+     <view class="row"><picker class="flex" mode="date" start="{{today}}" value="{{due||today}}" data-k="due" bindchange="field"><view class="well">{{due||'选择复核日期'}}　﹀</view></picker><view class="blue small" bindtap="clearDue">清空</view></view>
+    </block>
+    <view wx:if="{{showSchedule}}" class="solid space" data-k="schedule" bindtap="act">保存安排</view>
+    <block wx:if="{{!showSchedule}}">
+     <block wx:if="{{p.status==='doing'||p.status==='revise'}}">
+      <view class="spread label2"><view>关联材料 · {{chosen.length}} 份</view><view class="blue" data-i="2" bindtap="tab">上传或查看 ›</view></view>
+      <view wx:for="{{ready}}" wx:key="id" class="entry sub {{item.pick?'blue':''}}" bindtap="choose" data-id="{{item.id}}">{{item.pick?'☑':'□'}}　{{item.name}}</view>
+      <view class="solid space" bindtap="act" id="path-hand" data-k="hand">{{manager&&!mine?'代录本步证据':'提交本步证据'}}</view>
+     </block>
+     <view class="row space" wx:if="{{p.status==='submitted'}}"><view class="outline flex" id="path-revise" data-k="revise" bindtap="act">退回修改</view><view class="solid flex" id="path-pass" data-k="pass" bindtap="act">通过本步</view></view>
+     <view class="solid space" wx:if="{{p.status==='ready'}}" id="path-close" bindtap="act" data-k="close">确认结题</view>
+    </block>
+   </view>
+   <view class="panel" wx:if="{{p.grade||manager&&p.status!=='closed'}}">
+    <view class="spread"><view class="bold">联席评审</view><view class="blue small" wx:if="{{manager&&p.status!=='closed'}}" bindtap="toggle" data-k="showGrade">{{p.grade?'更新成绩':'登记成绩'}}</view></view>
+    <view class="well space" wx:if="{{p.grade}}">{{p.grade.name}}　{{p.grade.total}} 分　/　第 {{p.grade.place}} 名</view>
+    <block wx:if="{{showGrade}}">
+     <view class="hint">只接受同一活动、同一课题已公布的评审结果。</view>
+     <input value="{{jury}}" maxlength="16" bindinput="field" data-k="jury" placeholder="填写 12 位评审码"/>
+     <view class="outline space" data-k="grade" bindtap="act">核对并登记</view>
+    </block>
+   </view>
+   <view class="panel" wx:if="{{mine||p.status==='closed'}}">
+    <view class="bold">脱敏教学案例</view>
+    <view class="hint">本机整理 · {{p.caseAllowed?'已同意':'未授权'}}　{{local||link?'':p.cloudAllowed?'云端使用 · 已同意':'云端使用 · 未授权'}}</view>
+    <view class="hint">仅限脱敏教学文字，原始材料不会自动复制。两项授权均不影响结题。</view>
+    <view wx:if="{{mine}}" class="outline space" data-k="permission" bindtap="act">{{p.caseAllowed?(p.cloudAllowed?'撤销全部授权':'撤销本机授权'):'同意讲师在本机整理'}}</view>
+    <view wx:if="{{mine&&!local&&!link}}" class="outline space" data-k="cloudPermission" bindtap="act">{{p.cloudAllowed?'撤销云端授权并删除云端案例':'另行同意云端保存和导出'}}</view>
+    <view wx:if="{{manager&&(p.caseAllowed||p.cloudAllowed)&&p.status==='closed'}}" class="outline space" bindtap="editCase">{{caseEdit?'收起案例':cloudCase?'查看或编辑云端案例':'撰写脱敏案例'}}</view>
+    <view class="hint" wx:if="{{cloudCase}}">已同步 · {{cloudCase.title}}</view>
+    <block wx:if="{{caseEdit}}">
+     <input class="space" data-k="caseName" maxlength="80" value="{{caseName}}" placeholder="脱敏标题" bindinput="field"/>
+     <input class="space" data-k="caseTags" maxlength="100" value="{{caseTags}}" placeholder="检索词，如换线、标准化" bindinput="field"/>
+     <textarea bindinput="field" data-k="caseBody" value="{{caseBody}}" maxlength="2000" class="edit space" placeholder="用脱敏文字概述问题、依据、措施及结果"></textarea>
+     <view wx:if="{{p.cloudAllowed&&!local&&!link}}" class="solid space" bindtap="saveCloudCase">保存到微信云端</view>
+     <view wx:if="{{p.caseAllowed}}" class="outline space" bindtap="saveCase">{{local?'校验示例案例':'保存到本机案例库'}}</view>
+    </block>
+   </view>
+  </block>
+  <view class="panel" wx:if="{{p&&tab===1}}">
+   <view class="big-label">计划与实际</view>
+   <view class="hint">完成日期以讲师通过本步的时间为准。复核日可在当前步骤另行指定。</view>
+   <view class="row space" wx:if="{{manager&&p.status!=='closed'}}"><view class="sub">每步</view><input type="number" class="tiny" value="{{planDays}}" maxlength="3" data-k="planDays" bindinput="field"/><view class="sub">天</view><view class="choice flex" bindtap="autoPlan" id="auto-plan">排剩余步骤</view></view>
+   <view wx:for="{{p.steps}}" wx:key="i" class="entry">
+    <view class="spread"><view class="bold flex">{{item.i+1}}　{{item.title}}</view><view class="mark {{item.late?'pending':item.done?'passed':''}}">{{item.done?item.late?'延期完成':'已完成':item.late?'已逾期':item.active?'进行中':'待开始'}}</view></view>
+    <view class="spread mini-space">
+     <picker wx:if="{{manager&&p.status!=='closed'}}" mode="date" value="{{dates[index]||today}}" data-i="{{index}}" bindchange="setDate"><view class="mark">计划　{{dates[index]||'选日期'}} ﹀</view></picker>
+     <view class="small muted" wx:if="{{!manager||p.status==='closed'}}">计划　{{item.plan||'—'}}</view>
+     <view class="small muted">实际　{{item.actual||'—'}}</view>
+    </view>
+   </view>
+   <view class="solid space" wx:if="{{manager&&p.status!=='closed'}}" id="path-plan" data-k="plan" bindtap="act">保存进度计划</view>
+  </view>
+  <view class="panel" wx:if="{{tab===2}}">
+   <view class="spread"><view class="big-label">材料库</view><view class="small muted">{{files.length}} / 6 份</view></view>
+   <view class="hint">PDF、PPTX、XLSX 和 DOCX。{{local?'演示文件合计限 480 KB。':'每份不超过 12 MB。'}}仅组长与活动发起人可见。请勿上传敏感资料，仅打开可信文件。</view>
+   <view class="solid" wx:if="{{allowUpload}}" id="path-file" bindtap="fileAction" data-k="add">选择并上传材料</view>
+   <view class="hint" wx:if="{{!files.length}}">暂未上传材料。</view>
+   <view class="entry" wx:for="{{files}}" wx:key="id">
+    <view class="bold">{{item.name}}</view>
+    <view class="hint">{{item.sizeLabel}}　·　{{item.source}}　{{item.time}}</view>
+    <view class="spread"><view class="small muted">{{item.sealed?'立项材料已留档':item.locked?'已用于步骤证据':item.ready?'已就绪':item.removing?'待完成移除':'已上传 '+item.done+' / '+item.parts+' 段'}}</view>
+     <view wx:if="{{item.canResume}}" class="choice mini" data-k="resume" data-id="{{item.id}}" bindtap="fileAction">续传</view>
+     <view wx:if="{{item.canDrop}}" class="small danger" data-k="drop" data-id="{{item.id}}" bindtap="fileAction">移除</view>
+     <view wx:if="{{item.ready}}" class="choice mini" data-k="open" data-id="{{item.id}}" bindtap="fileAction">查看</view>
+    </view>
+   </view>
+  </view>
+  <view wx:if="{{p&&tab===3}}" class="panel">
+   <view class="spread"><view class="big-label">辅导记录</view><view class="blue small" bindtap="exportOne">导出记录</view></view>
+   <view wx:if="{{!log.length}}" class="hint">提交证据或安排跟进后，这里会记录每次变化。</view>
+   <view class="entry" wx:for="{{log}}" wx:key="index">
+    <view class="spread"><view class="bold">{{item.action}}</view><view class="small muted">{{item.time}}</view></view>
+    <view class="hint">{{item.title}}　·　{{item.actor}}</view><view class="note">{{item.text}}</view>
+    <view wx:if="{{item.materials}}" class="blue sub" data-i="2" bindtap="tab">{{item.materials}} ›</view>
+    <view class="hint" wx:if="{{item.lead||item.due}}">{{item.lead}}　{{item.due?'复核 '+item.due:''}}</view>
+   </view>
+   <view class="spread space" wx:if="{{logPages>1}}">
+    <view class="small blue" data-n="-1" bindtap="logStep">{{logPage?'较新记录':'已是最新'}}</view>
+    <view class="small muted">{{logPage+1}} / {{logPages}}</view>
+    <view class="small blue" data-n="1" bindtap="logStep">{{logPage+1<logPages?'更早记录':'已到最早'}}</view>
+   </view>
+  </view>
+ </block>
+ <view wx:if="{{busy}}" class="floating">{{busy}}…</view>
+</view>

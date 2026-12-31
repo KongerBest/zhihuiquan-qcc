@@ -1,0 +1,285 @@
+{
+ "event": "LEGACYDEMO22",
+ "course": "CLASSTEST2",
+ "member": "MEMBERDE05",
+ "rows": [
+  "r_000000000000000000000001",
+  "r_000000000000000000000002",
+  "r_000000000000000000000003"
+ ],
+ "apply": {
+  "e_LEGACYDEMO22": {
+   "name": "春季 QCC 改善提案征集",
+   "kind": "企业内部",
+   "prefix": "QC-01",
+   "end": "2090-06-15",
+   "fixEnd": "2090-06-20",
+   "targets": [
+    {
+     "dept": "装配一部",
+     "goal": 3
+    },
+    {
+     "dept": "制造二部",
+     "goal": 2
+    },
+    {
+     "dept": "品质部",
+     "goal": 2
+    }
+   ],
+   "memo": "每组由组长填报一次。请写清改善对象、现状数据及影响，勿填写客户名称或涉密信息。",
+   "schema": 1,
+   "docType": "event",
+   "owner": "host",
+   "code": "LEGACYDEMO22",
+   "registry": [
+    {
+     "id": "r_000000000000000000000001",
+     "code": "LEGACYDEMO22",
+     "state": "approved",
+     "serial": "QC-01-001",
+     "round": 1,
+     "version": 2,
+     "updated": 1782867600005,
+     "created": 1782867600003,
+     "team": "星火圈",
+     "dept": "装配一部",
+     "leader": "林组长",
+     "title": "减少装配工位漏装次数",
+     "type": "问题解决型",
+     "track": "班组长",
+     "size": 3
+    },
+    {
+     "id": "r_000000000000000000000002",
+     "code": "LEGACYDEMO22",
+     "state": "returned",
+     "serial": "",
+     "round": 1,
+     "version": 2,
+     "updated": 1782867600009,
+     "created": 1782867600007,
+     "team": "青禾圈",
+     "dept": "制造二部",
+     "leader": "沈组长",
+     "title": "缩短换线首件确认时间",
+     "type": "问题解决型",
+     "track": "工程师",
+     "size": 3
+    },
+    {
+     "id": "r_000000000000000000000003",
+     "code": "LEGACYDEMO22",
+     "state": "pending",
+     "serial": "",
+     "round": 1,
+     "version": 1,
+     "updated": 1782867600011,
+     "created": 1782867600011,
+     "team": "同心圈",
+     "dept": "品质部",
+     "leader": "陈组长",
+     "title": "降低外观复检率",
+     "type": "问题解决型",
+     "track": "班组长",
+     "size": 3
+    }
+   ],
+   "paused": false,
+   "settingRev": 1,
+   "revision": 6,
+   "sequence": 1,
+   "stats": {
+    "total": 3,
+    "pending": 1,
+    "returned": 1,
+    "approved": 1,
+    "withdrawn": 0,
+    "persons": 9,
+    "goal": 7,
+    "short": 4
+   },
+   "updated": 1782867600011,
+   "created": 1782867600001
+  },
+  "r_000000000000000000000001": {
+   "schema": 1,
+   "docType": "entry",
+   "id": "r_000000000000000000000001",
+   "code": "LEGACYDEMO22",
+   "owner": "team0",
+   "created": 1782867600003,
+   "round": 1,
+   "serial": "QC-01-001",
+   "version": 2,
+   "trail": [
+    {
+     "at": 1782867600003,
+     "action": "提交申报",
+     "note": "",
+     "changed": []
+    },
+    {
+     "at": 1782867600005,
+     "action": "通过立项",
+     "note": "通过",
+     "changed": []
+    }
+   ],
+   "form": {
+    "dept": "装配一部",
+    "branch": "示范车间",
+    "team": "星火圈",
+    "founded": "2026-01-01",
+    "title": "减少装配工位漏装次数",
+    "type": "问题解决型",
+    "track": "班组长",
+    "reason": "过去四周有 18 次返工，漏装占 10 次。计划优先改进备料和装配核对过程。",
+    "leader": "林组长",
+    "staffNo": "",
+    "coach": "周老师",
+    "manager": "",
+    "position": "",
+    "slogan": "",
+    "trained": "",
+    "phone": "",
+    "members": "方同学，收集数据\n叶同学，验证效果"
+   },
+   "state": "approved",
+   "updated": 1782867600005
+  },
+  "r_000000000000000000000002": {
+   "schema": 1,
+   "docType": "entry",
+   "id": "r_000000000000000000000002",
+   "code": "LEGACYDEMO22",
+   "owner": "team1",
+   "created": 1782867600007,
+   "round": 1,
+   "serial": "",
+   "version": 2,
+   "trail": [
+    {
+     "at": 1782867600007,
+     "action": "提交申报",
+     "note": "",
+     "changed": []
+    },
+    {
+     "at": 1782867600009,
+     "action": "退回修改",
+     "note": "请说明取数范围",
+     "changed": []
+    }
+   ],
+   "form": {
+    "dept": "制造二部",
+    "branch": "示范车间",
+    "team": "青禾圈",
+    "founded": "2026-01-01",
+    "title": "缩短换线首件确认时间",
+    "type": "问题解决型",
+    "track": "工程师",
+    "reason": "近一个月 24 次换线的平均确认时间为 28 分钟，影响产线开工。",
+    "leader": "沈组长",
+    "staffNo": "",
+    "coach": "周老师",
+    "manager": "",
+    "position": "",
+    "slogan": "",
+    "trained": "",
+    "phone": "",
+    "members": "方同学，收集数据\n叶同学，验证效果"
+   },
+   "state": "returned",
+   "updated": 1782867600009
+  },
+  "r_000000000000000000000003": {
+   "schema": 1,
+   "docType": "entry",
+   "id": "r_000000000000000000000003",
+   "code": "LEGACYDEMO22",
+   "owner": "team2",
+   "created": 1782867600011,
+   "round": 1,
+   "serial": "",
+   "version": 1,
+   "trail": [
+    {
+     "at": 1782867600011,
+     "action": "提交申报",
+     "note": "",
+     "changed": []
+    }
+   ],
+   "form": {
+    "dept": "品质部",
+    "branch": "示范车间",
+    "team": "同心圈",
+    "founded": "2026-01-01",
+    "title": "降低外观复检率",
+    "type": "问题解决型",
+    "track": "班组长",
+    "reason": "希望减少复检，提升检验效率。",
+    "leader": "陈组长",
+    "staffNo": "",
+    "coach": "周老师",
+    "manager": "",
+    "position": "",
+    "slogan": "",
+    "trained": "",
+    "phone": "",
+    "members": "方同学，收集数据\n叶同学，验证效果"
+   },
+   "state": "pending",
+   "updated": 1782867600011
+  }
+ },
+ "room": {
+  "CLASSTEST2": {
+   "host": "host",
+   "code": "CLASSTEST2",
+   "name": "旧课堂演示",
+   "plan": "",
+   "created": 1782867600012,
+   "locked": false,
+   "sign": true,
+   "notices": [
+    {
+     "text": "签到已开放",
+     "time": 1782867600018
+    },
+    {
+     "text": "布置作业 · 补充改善依据",
+     "time": 1782867600014
+    }
+   ],
+   "members": [
+    {
+     "uid": "learner",
+     "id": "MEMBERDE05",
+     "name": "模拟学员",
+     "team": "示范小组",
+     "signed": 1782867600019,
+     "work": {
+      "text": "旧版最后一份已交作业",
+      "time": 1782867600017,
+      "n": 2,
+      "state": "待批改",
+      "note": ""
+     }
+    }
+   ],
+   "bank": "",
+   "files": [],
+   "task": {
+    "id": "MEMBERDE06",
+    "title": "补充改善依据"
+   },
+   "poll": null,
+   "exam": null,
+   "buzz": null
+  }
+ }
+}

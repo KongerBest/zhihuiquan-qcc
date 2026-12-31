@@ -1,0 +1,74 @@
+<view class="work contest">
+ <view class="panel" wx:if="{{blocked}}">本机数据暂时无法读取。请重新进入，原记录不会被覆盖。</view>
+ <block wx:if="{{ready&&mode==='list'}}">
+  <view class="strip">
+   <view class="spread">
+    <picker class="narrow" range="{{names}}" value="{{selected}}" bindchange="change">
+     <view class="sub">切换场次 ⌄</view><view class="big-label cut">{{competition.name}}</view>
+    </picker>
+    <view class="blank" id="create-event" bindtap="create">＋ 新场次</view>
+   </view>
+   <view class="sub space">{{policy}}</view>
+  </view>
+  <view class="sub space">在本机录入现场评委的百分制总分。材料分录入已汇总的百分制成绩。综合分保留两位小数，同分并列。</view>
+  <view class="spread space">
+   <text class="big-label">成绩排名 · {{rows.length}} 组</text><view class="solid" bindtap="edit" id="add-entry">＋ 录入成绩</view>
+  </view>
+  <view class="panel empty" wx:if="{{!rows.length}}">先录入一组成绩，系统会按本场规则计算并排名。</view>
+  <view class="panel" wx:if="{{rows.length}}">
+   <view wx:for="{{rows}}" wx:key="index" class="entry standing" bindtap="edit" data-i="{{item.index}}" hover-class="press">
+    <view class="row">
+     <view class="rank {{item.place===1?'gold':''}}">{{item.place}}</view>
+     <view class="narrow"><view class="bold">{{item.team}}</view><view class="sub cut">{{item.title}}</view></view>
+     <view class="blue big-label">{{item.total}}</view><image class="chev" src="/assets/right.png"/>
+    </view>
+    <view class="sub mini-space">{{competition.weight?'材料 '+item.material+'　':''}}发表 {{item.live}}</view>
+   </view>
+  </view>
+  <view class="row" wx:if="{{rows.length}}">
+   <view class="outline flex" bindtap="copy">复制排名</view>
+   <view class="solid flex" bindtap="excel">导出 Excel</view>
+  </view>
+  <view class="sub center pad">{{competition.demo?'模拟数据仅供体验，正式计分请建新场次。':'点任意一组可查看原始分和计分详情。'}}</view>
+  <view wx:if="{{!competition.demo}}" class="danger center pad" bindtap="remove">删除本场成绩</view>
+ </block>
+ <block wx:if="{{mode==='create'}}">
+  <view class="click" bindtap="back">‹ 场次列表</view>
+  <view class="section-title">设置计分规则</view>
+  <view class="panel">
+   <view class="bold">本场名称</view>
+   <input class="mini-space" value="{{rule.name}}" bindinput="changeRule" data-k="name" maxlength="56" placeholder="例如　改善发表会 · 决赛"/>
+   <view class="spread entry">评委人数<input class="short" type="number" value="{{rule.judges}}" data-k="judges" bindinput="changeRule" maxlength="2"/></view>
+   <view class="spread entry">材料占比（%）<input class="short" type="number" value="{{rule.weight}}" data-k="weight" bindinput="changeRule" maxlength="2"/></view>
+   <view class="sub mini-space">其余 {{100-rule.weight}}% 为发表分。仅使用发表分时，材料占比填 0。</view>
+   <view class="bold space">现场发表分算法</view>
+   <view class="row space"><view class="choice flex {{!rule.trim?'selected':''}}" data-k="off" bindtap="trim">全部平均</view><view class="choice flex {{rule.trim?'selected':''}}" data-k="on" bindtap="trim">去一高一低</view></view>
+   <view class="sub space">去极值时同分也只去掉一个最高分和一个最低分，至少需要三人。先算平均再按比例合分，最后四舍五入。</view>
+  </view>
+  <view class="well">以上是可调整的示例，请按本场规则设置。为保证同场口径一致，保存后不能改权重或人数。</view>
+  <view class="solid space" bindtap="start">创建场次</view>
+ </block>
+ <block wx:if="{{mode==='edit'}}">
+  <view class="spread"><view class="click" bindtap="back">‹ 返回排名</view><text class="mark">{{competition.name}}</text></view>
+  <view class="panel">
+   <picker range="{{poolNames}}" value="{{poolIndex}}" wx:if="{{pool.length&&index===-1}}" bindchange="take">
+    <view class="click cut">{{poolNames[poolIndex]}} ⌄</view>
+   </picker>
+   <input value="{{entry.team}}" placeholder="圈名" maxlength="36" data-k="team" bindinput="input"/>
+   <input class="mini-space" value="{{entry.title}}" placeholder="课题" maxlength="100" data-k="title" bindinput="input"/>
+   <view class="spread space" wx:if="{{competition.weight}}">材料综合分<input class="short" value="{{entry.material}}" data-k="material" bindinput="input" type="digit" maxlength="6" placeholder="百分制"/></view>
+  </view>
+  <view class="section-title">现场评委总分</view>
+  <view class="sub">{{policy}}</view>
+  <view class="panel">
+   <view class="row entry" wx:for="{{entry.scores}}" wx:key="index"><text class="flex">评委 {{index+1}}</text>
+    <text wx:if="{{estimate.dropped&&(estimate.dropped[0]===index||estimate.dropped[1]===index)}}" class="mark pending">不计入</text>
+    <input class="short" type="digit" data-k="judge" data-i="{{index}}" value="{{item}}" bindinput="input" placeholder="0–100" maxlength="6"/>
+   </view>
+   <input class="space" value="{{entry.note}}" data-k="note" bindinput="input" placeholder="备注（选填）" maxlength="180"/>
+  </view>
+  <view class="well" wx:if="{{!estimate.error}}">发表均分 {{estimate.live}}<view wx:if="{{estimate.dropText}}">本组去除 {{estimate.dropText}}</view></view>
+  <view wx:if="{{index!==-1}}" class="danger center pad" bindtap="removeEntry">删除本组成绩</view>
+  <view class="spread footbar"><view class="flex bold">{{estimate.error?'填写完整后计分':'综合分 '+estimate.total}}</view><view class="solid" bindtap="save">保存并排名</view></view>
+ </block>
+</view>

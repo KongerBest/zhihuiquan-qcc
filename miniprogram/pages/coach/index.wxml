@@ -1,0 +1,38 @@
+<view class="work">
+ <view class="strip"><view class="tagline">离线辅导　/　本机规则</view><view class="headline">{{meta[0]}}</view><view class="sub">未启用在线模型。内容仅在本机分析，结论请由讲师复核。</view></view>
+ <view wx:if="{{!started}}" class="panel">
+  <view class="spread"><view class="big-label">{{meta[1]}}</view><view class="blue" bindtap="example">填入示例</view></view>
+  <view wx:if="{{id==='aiTopic'||id==='aiReport'}}" class="choices"><view wx:for="{{kinds}}" wx:key="*this" class="choice {{kind===index?'on':''}}" data-k="kind" data-v="{{index}}" bindtap="pick">{{item}}</view></view>
+  <block wx:if="{{id==='aiReport'}}">
+   <view class="outline space" bindtap="read">选择本机 PPTX</view><view class="hint">按文字寻找证据线索，图片、图表和隐藏页请人工核对。</view>
+   <view wx:if="{{file}}" class="well">{{file}}</view>
+  </block>
+  <textarea wx:if="{{!file}}" class="edit space" data-k="s" value="{{s}}" bindinput="input" maxlength="{{limit}}" placeholder="{{meta[2]}}"></textarea>
+  <view class="hint" wx:if="{{preview}}">示例数据 · 请换成自己的现场材料</view>
+  <block wx:if="{{id==='aiSpeech'}}">
+   <view class="row space"><view class="flex">发表时长（分钟）</view><input class="short" data-k="minutes" value="{{minutes}}" type="number" bindinput="input" maxlength="2"/></view>
+   <view class="label2">试讲语速（字 / 分钟）</view><view class="row"><view wx:for="{{paces}}" wx:key="*this" class="choice flex {{pace===item?'on':''}}" data-k="pace" data-v="{{item}}" bindtap="pick">{{item}}</view></view>
+  </block>
+  <view class="hint" wx:if="{{id==='aiChat'}}">仅检索内置课程、评审核对清单和本机获授权案例。用具体术语检索更准确。</view>
+  <view class="alert" wx:if="{{error}}">{{error}}</view><view class="well space" wx:if="{{busy}}">{{busy}}</view>
+  <view wx:if="{{!busy}}" class="row space"><view class="outline" bindtap="reset">清空</view><view class="solid flex" id="coach-run" bindtap="run">{{meta[3]}}</view></view>
+ </view>
+ <view wx:if="{{started}}" class="panel">
+  <view class="spread"><view class="blue">第 {{turns.length+1}} / 10 问</view><view class="bold">{{elapsed}}</view></view>
+  <view class="hint">{{s}}</view>
+  <view class="well space" wx:if="{{turns.length}}">上一轮点评　{{turns[turns.length-1].note}}</view>
+  <view class="big-label space">{{ask}}</view>
+  <textarea class="edit space" data-k="answer" value="{{answer}}" bindinput="input" maxlength="800" placeholder="输入回答，也可用手机键盘语音输入"></textarea>
+  <view class="row space"><view class="outline" bindtap="finish">结束复盘</view><view class="solid flex" bindtap="reply">回答并继续</view></view>
+ </view>
+ <view wx:if="{{output}}" class="panel"><view class="spread"><view class="bold">辅导记录</view><view class="blue" bindtap="copy">复制全文</view></view>
+  <view class="note space">{{output}}</view><view class="row space"><view class="outline flex" bindtap="excel">导出 Excel</view><view class="solid flex" bindtap="save">保存结果</view></view></view>
+ <view wx:if="{{!started}}" class="navlinks">
+  <view wx:if="{{id==='aiReport'}}" class="blue" bindtap="visit" data-id="report">打开逐页核对工具 ›</view>
+  <view wx:if="{{id==='aiChat'}}" class="blue" bindtap="visit" data-id="caseManage">管理授权案例 ›</view>
+  <view wx:if="{{id==='aiAdvice'}}" class="blue" bindtap="visit" data-id="fish">梳理鱼骨图 ›</view>
+  <view wx:if="{{id==='aiDebate'||id==='aiSpeech'}}" class="blue" bindtap="visit" data-id="voice">录音与回放 ›</view>
+  <view wx:if="{{id==='aiTopic'}}" class="blue" bindtap="visit" data-id="theme">比较候选课题 ›</view>
+ </view>
+ <view class="panel" wx:if="{{history.length&&!started}}"><view class="bold">本机保存 · 最近 6 次</view><view wx:for="{{history}}" wx:key="id" class="entry spread"><view class="flex" bindtap="open" data-id="{{item.id}}">{{item.title}}<view class="kicker">{{item.date}}</view></view><view class="danger" bindtap="remove" data-id="{{item.id}}">删除</view></view></view>
+</view>

@@ -1,0 +1,94 @@
+/* Invite dialog: the QR rule applies only to the direct image. */
+.desk-auth{text-align:center}
+.desk-auth .actions{justify-content:center}
+.desk-auth>img{width:216px;max-width:100%;height:auto;image-rendering:pixelated}
+.desk-login{
+ --ink:#10274d;--accent:#1859cf;--quiet:#536b87;
+ display:grid;grid-template-rows:auto 1fr;min-height:100vh;min-height:100svh;
+ background:radial-gradient(ellipse at 51% 28%,#fff 6%,transparent 67%),
+  linear-gradient(116deg,#e2edff 0%,#f4f9ff 51%,#ddf7f6 100%);
+ position:relative;isolation:isolate;color:var(--ink);
+ font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+.desk-login::before,.desk-login::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.desk-login::before{background:radial-gradient(#537dac26 .85px,transparent 1px) 50% 0/22px 22px;mask-image:linear-gradient(transparent 4%,#000 36%,transparent 95%)}
+.desk-login::after{background:url("./flow.svg") center/100% 100% no-repeat}
+.login-head,.login-logo,.login-head button,.login-main h1,.login-path,.login-foot,.login-match,.login-controls,.login-controls button,.login-safety{display:flex;align-items:center}
+.login-head{padding:clamp(16px,3vh,36px) clamp(18px,4vw,80px) 0;justify-content:space-between}
+.login-logo{gap:10px}
+.login-logo img{width:36px;height:36px;flex:none;object-fit:contain}
+.login-logo strong{font-size:22px;letter-spacing:.03em;font-weight:760}
+.login-logo span{font-size:15px;line-height:18px;border-left:1px solid #abbfd8;padding-left:15px;margin-left:5px;color:#395272}
+.login-head button,.login-controls button{gap:5px;line-height:1.5;font-size:14px;color:var(--quiet);padding:8px}
+.login-head button:hover,.login-controls button:hover{color:var(--accent);background:#cedfff55}
+.login-body{align-self:center;display:grid;justify-items:center;padding:25px 16px clamp(30px,9vh,105px)}
+.login-ticket{
+ width:min(428px,100%);min-width:0;text-align:center;
+ border-radius:24px;background:#fff;
+ box-shadow:0 24px 75px -24px #27558338,0 4px 10px #254f8f08,0 0 0 1px #4469a010;
+}
+.login-main{padding:36px 14px 17px}
+.login-main h1{font-size:26px;font-weight:700;letter-spacing:.02em;line-height:36px;justify-content:center;gap:10px}
+.login-how{margin:14px 0 3px;color:var(--quiet);font-size:15px}
+.login-path{justify-content:center;font-size:14px;gap:4px;font-weight:550;color:#214c8c}
+.login-path .icon{color:#8096b3}
+#desk-qr{--edge:222px;margin:26px auto 8px;display:grid;place-items:center;min-height:var(--edge)}
+.login-frame{width:var(--edge);aspect-ratio:1;isolation:isolate;position:relative;border-radius:16px;box-shadow:inset 0 0 0 1px #dae6f6;background:white;display:grid;place-items:center}
+.login-frame::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:17px;border:3px solid #3478e8;mask:linear-gradient(90deg,#000 30px,transparent 30px calc(100% - 30px),#000 0) top/100% 30px no-repeat,linear-gradient(90deg,#000 30px,transparent 30px calc(100% - 30px),#000 0) bottom/100% 30px no-repeat}
+.login-frame img{width:calc(var(--edge) - 6px);height:auto;aspect-ratio:1;border-radius:14px;image-rendering:pixelated}
+.login-wait{display:grid;justify-items:center;gap:16px;color:var(--quiet);padding:14px}
+.login-wait>.icon{color:var(--accent)}
+.login-controls{justify-content:center;gap:6px;height:38px}
+#desk-state{color:var(--quiet);font-variant-numeric:tabular-nums;font-size:14px}
+#desk-state.soon{color:#a44816}
+.login-controls button{color:var(--accent);min-height:36px}
+.login-match{position:relative;margin:0 32px;padding:22px 0 26px;border-top:1px dashed #cdddf0;text-align:left;justify-content:space-between;gap:8px}
+.login-match strong{font-size:16px}
+.login-match p{font-size:12px;color:var(--quiet);margin-top:3px}
+#desk-pin{display:flex;gap:6px;color:var(--accent)}
+#desk-pin i{display:grid;place-items:center;width:36px;height:44px;font:650 24px/1 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;background:#eff5ff;border-radius:8px}
+.login-foot{gap:7px;font-size:13px;color:#49627d;margin-top:22px;justify-content:center}
+.login-foot span{font-weight:bold}
+.login-steps{padding:0;list-style:none;counter-reset:step}
+.login-steps li{padding-left:42px;position:relative;margin:5px 0 22px;counter-increment:step}
+.login-steps li::before{content:counter(step);position:absolute;left:0;top:0;width:28px;line-height:28px;border-radius:50%;background:#edf4ff;color:#1859cf;text-align:center;font-weight:650}
+.login-steps p{margin-top:5px;color:#536b87;line-height:1.7}
+.login-safety{gap:9px;padding:14px;background:#ecf8f5;color:#106555;border-radius:12px;font-size:13px}
+@media(max-width:800px){
+ .desk-login::after{background-size:175% 100%}
+ .login-body{padding-bottom:7vh}
+ .login-logo img{width:31px;height:31px}
+ .login-logo strong{font-size:20px}
+ .login-head{padding:18px 20px 0}
+}
+@media(max-width:450px){
+ .login-head{padding:12px 12px 0 17px}
+ .login-head button,.login-logo span{font-size:13px}
+ .login-logo{gap:6px}.login-logo span{padding-left:10px;margin-left:4px}
+ .login-main h1{font-size:23px}
+ .login-match{margin:0 22px}
+ #desk-pin{gap:4px}#desk-pin i{width:30px;height:40px;font-size:22px}
+ .login-match p{font-size:12px;max-width:145px}
+ .login-path{gap:1px;font-size:13px}
+}
+@media(max-width:360px){
+ .login-logo span,.login-match p{display:none}
+ .login-match{margin:0 18px}
+ .login-how{font-size:14px}
+}
+@media(max-height:740px){
+ .login-head{padding-top:12px}
+ .login-body{padding-top:14px;padding-bottom:22px}
+ .login-main{padding:22px 10px 10px}
+ .login-how{margin-top:8px}
+ #desk-qr{--edge:204px;margin:18px auto 4px}
+ .login-match{padding:16px 0 18px}
+ .login-foot{margin-top:15px}
+}
+@media(max-height:570px){
+ .login-main{padding-top:15px}
+ #desk-qr{--edge:174px;margin:12px auto 0}
+ .login-match{padding:12px 0}
+ .login-body{padding:6px 12px 12px}
+ .login-foot{margin-top:10px}
+}

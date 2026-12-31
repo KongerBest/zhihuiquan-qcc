@@ -1,0 +1,101 @@
+<view class="work review">
+ <view wx:if="{{blocked}}" class="panel">本机数据暂时无法读取。已停止写入，请重新打开。</view>
+ <block wx:if="{{editingTemplate}}">
+  <view class="section-title">自定义评分表</view>
+  <view class="sub">每项 1 至 100 分，可设置 2 至 12 个项目。保存后可重复选用。</view>
+  <view class="panel">
+   <input placeholder="评分表名称" maxlength="30" data-k="name" bindinput="templateInput" value="{{templateName}}"/>
+   <view wx:for="{{parts}}" wx:key="index" class="row mini-space">
+    <input class="narrow" placeholder="第 {{index+1}} 项" data-k="title" data-i="{{index}}" maxlength="24" value="{{item.title}}" bindinput="templateInput"/>
+    <input class="tiny" type="number" value="{{item.max}}" data-k="max" data-i="{{index}}" bindinput="templateInput" placeholder="配分" maxlength="3"/>
+    <view class="danger click" wx:if="{{parts.length>2}}" data-i="{{index}}" bindtap="removePart">移除</view>
+   </view>
+   <view class="spread space"><view class="click" bindtap="addPart" wx:if="{{parts.length<12}}">＋ 添加分项</view><text>合计 {{partsTotal}} 分</text></view>
+  </view>
+  <view class="row"><view class="outline flex" bindtap="closeTemplate">取消</view><view class="solid flex" bindtap="saveTemplate">保存并使用</view></view>
+ </block>
+ <block wx:if="{{!blocked&&!editingTemplate&&mode==='list'}}">
+  <view class="segments">
+   <view wx:for="{{['现场评审','复核汇总','改善计算']}}" wx:key="index" class="segment {{tab===index?'active':''}}" data-i="{{index}}" bindtap="nav">{{item}}</view>
+  </view>
+  <block wx:if="{{tab!==2}}">
+   <view class="strip">
+    <view class="spread"><view class="bold">{{real?'我的课题':'模拟练习'}}</view><view class="switch" bindtap="switchList">{{real?'切到模拟练习':'切到我的课题'}} ⇄</view></view>
+    <view class="spread mini-space"><view><text class="digit">{{done}}</text><text class="sub"> / {{total}} 项已复核</text></view>
+     <view class="blank" wx:if="{{tab===0}}" bindtap="open" id="new-review">＋ 新建课题</view>
+     <view class="blank" wx:if="{{tab===1}}" bindtap="excel">导出 Excel</view>
+    </view>
+    <view class="meter"><view style="width:{{(total?done/total*100:0)+'%'}};"></view></view>
+   </view>
+   <view wx:if="{{savedEdit}}" class="panel">
+    <view class="bold cut">未保存 · {{savedEdit.record.title||'新课题'}}</view>
+    <view class="spread"><view class="click" bindtap="restore">继续上次编辑</view><view class="click muted" bindtap="forget">忽略</view></view>
+   </view>
+   <view class="spread space">
+    <input class="flex" placeholder="搜索圈名、课题或评语" value="{{query}}" bindinput="search"/>
+    <picker wx:if="{{showEvents}}" range="{{events}}" value="{{eventIndex}}" bindchange="eventFilter"><view class="event cut">{{events[eventIndex]}} ⌄</view></picker>
+    <view wx:if="{{query||eventIndex}}" class="click" bindtap="clear">重置</view>
+   </view>
+   <view wx:if="{{tab===0}}" class="row selection">
+    <view wx:for="{{filters}}" wx:key="index" class="choice flex {{index===filter?'selected':''}}" bindtap="filterStatus" data-i="{{index}}">{{item}}</view>
+   </view>
+   <view class="spread" wx:if="{{tab===1}}">
+    <view class="click" bindtap="copy">复制汇总</view><view class="click" bindtap="board">多评委计分 ›</view>
+   </view>
+   <view wx:if="{{tab===1}}" class="sub">仅导出当前筛选下的已复核记录。不同表保留原始满分，不跨表排名。</view>
+   <view wx:for="{{shown}}" wx:key="id" class="panel score-card" hover-class="press" data-id="{{item.id}}" bindtap="open">
+    <view class="spread"><text class="blue bold cut">{{item.team}}</text><text class="mark {{item.done?'passed':'pending'}}">{{item.status}}</text></view>
+    <view class="big-label mini-space">{{item.title}}</view>
+    <view class="sub" wx:if="{{item.event}}">{{item.event}}</view>
+    <view class="spread space"><view class="sub narrow">{{item.rule}}</view><text class="blue bold">{{item.done?item.display+' / '+item.limit:item.count+' / '+item.size+' 项'}} ›</text></view>
+    <view class="sub pre space" wx:if="{{tab===1}}">{{item.note||'暂无评语'}}</view>
+   </view>
+   <view wx:if="{{!shown.length}}" class="panel empty">{{tab===1?'还没有符合条件的已复核课题。':rows.length?'未找到符合条件的课题。':'点「新建课题」开始第一次评分。'}}</view>
+   <view class="sub center">新建课题只保存至本机的「我的课题」</view>
+  </block>
+  <block wx:if="{{tab===2}}">
+<view class="head">改善效果计算</view>
+<view class="card">
+ <view class="hint">三项使用相同单位。百分率按同一口径输入，例如 5.8% 填 5.8。</view>
+ <view class="line field">现状值<input type="digit" value="{{before}}" data-k="before" bindinput="calculate" placeholder="例如 5.8"/></view>
+ <view class="line field">目标值<input type="digit" value="{{goal}}" data-k="goal" bindinput="calculate" placeholder="例如 3"/></view>
+ <view class="line field">改善后<input type="digit" value="{{after}}" data-k="after" bindinput="calculate" placeholder="例如 2.5"/></view>
+</view>
+<view class="hero">{{result||'填写三项后自动计算'}}</view>
+<view class="note">目标达成率 =（改善后 − 现状）÷（目标 − 现状）× 100% 。改善率按目标方向计算，负值代表表现变差。</view>
+</block>
+ </block>
+ <block wx:if="{{!editingTemplate&&mode==='edit'}}">
+  <view class="spread"><text class="click" bindtap="back">‹ 课题列表</text><text class="mark">{{edit.demo?'模拟练习':edit.kind}}</text><text class="blue big-label">{{edit.display}} / {{edit.limit}}</text></view>
+  <view class="panel form">
+   <input placeholder="圈名" maxlength="36" data-k="team" value="{{edit.team}}" bindinput="input"/>
+   <input placeholder="课题名称" maxlength="100" data-k="title" value="{{edit.title}}" bindinput="input"/>
+   <input placeholder="场次或班级（选填）" maxlength="48" data-k="event" value="{{edit.event}}" bindinput="input"/>
+   <view class="spread">
+    <picker class="flex" range="{{names}}" value="{{ruleIndex}}" bindchange="rule"><view class="click">{{edit.rule}} ⌄</view></picker>
+    <view class="click" bindtap="newTemplate">自定义</view>
+   </view>
+   <view class="sub" wx:if="{{edit.r===1&&!edit.custom}}">本表满分为 95 分。另有单列成果报告的百分制模板，请按本场要求选择。</view>
+  </view>
+  <view wx:if="{{edit.kind==='发表'||edit.kind==='自定义'}}"><include src="../../lib/timer.wxml"/></view>
+  <view class="section-title head">分项评分 · {{edit.count}} / {{edit.size}}</view>
+  <view class="panel criteria">
+   <view wx:for="{{fields}}" wx:key="title" class="row entry">
+    <view class="flex"><view class="bold">{{item.title}}</view><view class="sub">{{item.hint}}</view></view>
+    <input class="tiny point" type="digit" placeholder="—" maxlength="5" data-k="score" data-i="{{index}}" value="{{edit.scores[index]}}" bindinput="input"/>
+    <text class="sub max">/ {{item.max}}</text>
+   </view>
+  </view>
+  <view class="panel">
+   <view class="spread"><text class="bold">评审意见</text><text class="sub">点标签插入，可修改</text></view>
+   <view class="selection"><view class="choice" wx:for="{{tips}}" wx:key="index" bindtap="addNote" data-i="{{index}}">{{item[0]}} ＋</view></view>
+   <textarea class="space" maxlength="1200" placeholder="记录页码、证据与下次需要补充的内容" value="{{edit.note}}" data-k="note" bindinput="input"></textarea>
+  </view>
+  <view class="center danger pad" wx:if="{{existing}}" bindtap="remove">删除本条记录</view>
+  <view class="footbar">
+   <view wx:if="{{fieldError}}" class="danger sub">{{fieldError}}</view>
+   <view class="row"><view class="outline flex" data-i="0" bindtap="save">{{edit.done?'撤回为草稿':'保存草稿'}}</view><view class="solid confirm" data-i="1" bindtap="save">确认复核 · {{edit.display}} 分</view></view>
+  </view>
+ </block>
+</view>
+

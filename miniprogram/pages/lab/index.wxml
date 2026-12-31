@@ -1,0 +1,41 @@
+<view class="work lab">
+ <view class="strip">
+  <view class="tagline">QCC　 /　{{name}}</view><view class="headline">{{kicker}}</view>
+  <view class="sub">{{help}}</view>
+ </view>
+ <view class="panel">
+  <view class="spread"><view class="bold">{{sample?'示例数据':'填写数据'}}</view><view class="navlinks"><text class="click" bindtap="clear">清空</text><text class="click" bindtap="sample">载入示例</text></view></view>
+  <input placeholder="记录名称" value="{{form.title}}" data-k="title" maxlength="56" bindinput="edit"/>
+  <block wx:for="{{fields}}" wx:key="index"><view class="label2">{{item.label}}</view><input maxlength="90" data-i="{{index}}" data-k="arg" value="{{item.value}}" bindinput="edit"/></block>
+  <view class="label2">{{guide}}</view>
+  <textarea id="lab-data" class="edit" maxlength="14000" value="{{form.raw}}" bindinput="edit" data-k="raw" placeholder="支持从 Excel 粘贴，第一行开始填数据"></textarea>
+  <view class="alert" wx:if="{{error}}">{{error}}</view>
+  <view id="lab-run" class="solid space" bindtap="calculate">{{id==='checksheet'?'开始查检':'更新结果'}}</view>
+ </view>
+ <view class="panel" wx:if="{{output}}" id="lab-results">
+  <view class="big-label">{{form.title||name}}</view>
+  <view class="choices"><view class="metric" wx:for="{{output.summary}}" wx:key="index"><view class="bold">{{item[1]}}</view>{{item[0]}}</view></view>
+  <view class="well space" wx:if="{{output.note}}">{{output.note}}</view>
+  <block wx:if="{{output.plot}}">
+   <view class="chart">
+    <view wx:for="{{output.plot.lines}}" wx:key="index" class="line" style="{{item}}"></view>
+    <view wx:for="{{output.plot.points}}" wx:key="index" class="point" style="{{item.style}}"></view>
+    <view wx:for="{{output.plot.tags}}" wx:key="index" class="caption" style="{{item.style}}">{{item.name}}</view>
+   </view><view class="hint center">{{output.plot.axis}}</view>
+  </block>
+  <block wx:if="{{id==='fish'}}">
+   <view class="fish">
+    <view class="branch {{index%2?'right':''}}" wx:for="{{output.bones}}" wx:key="name"><view class="bold blue">{{item.name}}</view><view wx:if="{{!item.causes.length}}" class="sub">未列原因</view><view class="sub" wx:for="{{item.causes}}" wx:for-item="cause" wx:key="*this">{{cause}}</view></view>
+   </view><view class="solid mini">{{form.title||'待改善问题'}}</view>
+  </block>
+  <view class="entry" wx:for="{{visible}}" wx:key="index">
+   <view class="spread"><view class="bold flex">{{item.title}}</view><block wx:if="{{id==='checksheet'}}"><view data-i="{{index}}" data-n="-1" bindtap="bump" class="outline mini">−</view><text>{{item.n}}</text><view data-i="{{index}}" data-n="1" bindtap="bump" class="solid mini plus">＋</view></block></view>
+   <view class="sub mini-space">{{item.info}}</view>
+   <view class="rail" wx:if="{{item.width}}"><view class="fill" style="width:{{item.width}};"></view></view>
+   <view class="rail schedule" wx:if="{{item.position}}"><view class="duration" style="margin-left:{{item.position.left}};width:{{item.position.size}};"><view class="fill" style="width:{{item.position.done}};"></view></view></view>
+  </view>
+  <view wx:if="{{limit<output.items.length}}" class="click center" bindtap="expand">展开更多明细</view>
+  <view class="row space"><view class="outline flex" bindtap="save" id="lab-save">保存记录</view><view class="solid flex" bindtap="excel" id="lab-export">导出 Excel</view></view>
+ </view>
+ <view class="panel" wx:if="{{history.length}}"><view class="bold">本机最近 12 份记录</view><view class="spread entry" wx:for="{{history}}" wx:key="index"><view class="click flex" bindtap="restore" data-i="{{index}}">{{item.title}}<view class="sub">{{item.when}}</view></view><text class="click danger" bindtap="remove" data-i="{{index}}">删除</text></view></view>
+</view>

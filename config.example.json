@@ -1,0 +1,7 @@
+{
+  "appid": "wx0000000000000000",
+  "env": "your-cloud-env-id",
+  "gateway": "https://api.example.invalid",
+  "desk": "https://desk.example.invalid",
+  "pages": "your-pages-project.pages.dev"
+}

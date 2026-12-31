@@ -1,0 +1,50 @@
+<view class="work tour">
+ <view class="spread tour-top"><view class="small muted">仅本机演练　·　请用虚构资料</view><view class="blue small" bindtap="reset" id="lesson-reset">重新开始</view></view>
+ <block wx:if="{{ready}}">
+  <view class="track">
+   <view wx:for="{{labels}}" wx:key="index" class="stop {{phase>index||step===6?'passed-step':index===phase?'here':''}}">
+    <view class="spot">{{phase>index||step===6?'✓':index+1}}</view><view>{{item}}</view>
+   </view>
+  </view>
+  <view class="role-hint {{teacher?'trainer':''}} {{step===6?'complete':''}}">
+   <view class="row"><view class="tag-role">{{step===6?'完成':teacher?'讲师':'组长'}}</view><view class="bold flex">{{tip[1]}}</view></view>
+   <view class="tip-text">{{tip[2]}}</view>
+  </view>
+  <view class="panel">
+   <view class="spread sheet-head"><view class="row"><image class="surface" src="/assets/{{teacher?'teacher':'circle'}}.png"/><view class="bold">{{step===6?'练习结果':teacher?'讲师审核':'我的申报'}}</view></view><view class="mark {{step===2?'pending':step>=4?'passed':''}}">{{state}}</view></view>
+   <view wx:if="{{teacher||step===6}}" class="stats">
+    <view wx:for="{{metrics}}" wx:key="index"><view>{{item[0]}}</view><view class="stat {{item[1]?'blue':''}}">{{item[1]}}</view></view>
+   </view>
+   <view class="sheet-title">{{sample.title}}</view>
+   <view class="sub">{{sample.team}}　·　{{sample.dept}}　·　{{round?'第 '+round+' 版':'3 人'}}</view>
+   <view class="code-line" wx:if="{{serial}}">立项编号　{{serial}}</view>
+   <view class="note-area" wx:if="{{step<2}}"><view class="note-head">选题理由</view><view>{{reason}}</view></view>
+   <view class="note-area ask" wx:if="{{step===2}}"><view class="note-head">讲师退回意见</view><view>{{lastNote}}</view></view>
+   <block wx:if="{{step===3}}">
+    <view class="note-area"><view class="note-head">原选题理由</view><view>{{old}}</view></view>
+    <view class="note-area green"><view class="note-head">补正后</view><view>{{reason}}</view></view>
+    <view class="sub space">上次意见　{{comment}}</view>
+   </block>
+   <block wx:if="{{step===4||step===5}}">
+    <view class="note-area"><view class="note-head">第 1 步　选择课题</view><view>{{step===4?'请提交本次选题的依据，注明信息来源。':proof}}</view></view>
+   </block>
+   <block wx:if="{{step===1||step===2||step===4||step===5}}">
+    <view class="spread edit-top">
+     <view class="bold">{{step===1?'退回意见':step===2?'选题理由':step===4?'本步证据':'辅导意见'}}</view>
+     <view class="blue small" wx:if="{{step===2}}" id="lesson-fill" bindtap="fill">填入示例数据</view>
+    </view>
+    <textarea class="editor" value="{{value}}" data-k="value" id="lesson-text" maxlength="{{step===2?800:step===4?1200:step===5?600:500}}" bindinput="edit" cursor-spacing="90" auto-height="{{true}}" placeholder="填写练习内容"></textarea>
+   </block>
+   <block wx:if="{{step===6}}">
+    <view class="note-area green"><view class="note-head">第 1 步已通过　·　下次复核 {{due}}</view><view>{{proof}}</view></view>
+    <view class="bold space">带走这次演练</view>
+    <view wx:for="{{downloads}}" wx:key="index" class="spread file-row" data-i="{{index}}" bindtap="download"><view>{{item}}</view><view class="blue small">导出 Excel　›</view></view>
+    <view class="solid space" bindtap="finish" id="lesson-finish">完成演练</view>
+   </block>
+   <view class="danger small space" wx:if="{{error}}">{{error}}</view>
+   <view class="solid space" id="lesson-next" wx:if="{{step<6}}" data-op="{{op}}" bindtap="next" hover-class="press">{{busy?'正在处理…':btn}}　›</view>
+  </view>
+  <view class="muted small footnote">演练自动切换组长和讲师。退出后清空练习数据，已导出的文件保留。实际工作中请分别用自己的账号操作。</view>
+ </block>
+ <view class="panel" wx:if="{{!ready&&error}}">{{error}}</view>
+</view>

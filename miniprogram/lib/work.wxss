@@ -1,0 +1,61 @@
+.work{padding:18rpx 28rpx calc(60rpx + env(safe-area-inset-bottom));overflow-wrap:anywhere;background:linear-gradient(172deg,var(--pale),var(--bg) 620rpx);min-height:100vh;box-sizing:border-box}
+.work .panel{padding:30rpx;margin:22rpx 0}
+.work .section-title{margin:32rpx 0 14rpx}
+.work .spread,.work .row{gap:14rpx}
+.work .sub{line-height:1.6}
+.work .big-label{font-size:33rpx;font-weight:700}
+.work .bold{font-size:29rpx;font-weight:650}
+.work .small{font-size:23rpx}
+.work .space{margin-top:24rpx}
+.work .mini-space{margin-top:12rpx}
+.work .blue{color:var(--blue)}
+.work .muted{color:var(--sub)}
+.work .danger{color:#ac3729}
+.work .good{color:#097759}
+.work .pad{padding:22rpx 0}
+.work .center{text-align:center}
+.work .empty{text-align:center;padding:60rpx 22rpx;color:var(--sub)}
+.work .mark{background:#e7f0ff;color:#254d9d;font-size:23rpx;line-height:42rpx;padding:0 14rpx;border-radius:10rpx;display:inline-block;white-space:nowrap}
+.work .pending{color:#8d5106;background:#fff2d9}
+.work .passed{background:#dcf8ee;color:#00694c}
+.work .choice,.work .solid,.work .outline,.work .blank{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 25rpx;min-height:82rpx;font-weight:600;font-size:28rpx;border-radius:20rpx;box-sizing:border-box}
+.work .solid{background:#2254d9;color:white}
+.work .outline,.work .choice{background:#eaf1ff;color:#224dcc}
+.work .blank{background:#fff;color:#2553c5}
+.work .choice{font-size:25rpx;font-weight:500;min-height:66rpx;border-radius:18rpx}
+.work .selected{background:#2254d9;color:white}
+.work .selection{display:flex;gap:14rpx;flex-wrap:wrap;margin-top:16rpx}
+.work .segments{display:flex;align-items:center;border-radius:22rpx;gap:8rpx;padding:8rpx;background:#e2ebf9;margin:20rpx 0}
+.work .segment{flex:1;text-align:center;font-weight:600;font-size:27rpx;color:#506485;border-radius:16rpx;line-height:70rpx}
+.work .segment.active{background:white;color:#1549d8;box-shadow:0 3rpx 10rpx #204cc918}
+.work .well{background:#eef5ff;color:#284f89;padding:22rpx;border-radius:18rpx;font-size:26rpx;line-height:1.7}
+.work .entry{padding:24rpx 0;border-bottom:2rpx solid var(--line)}
+.work .entry:last-child{border-bottom:none}
+.work input,.work textarea{padding:18rpx 20rpx;background:#f3f6fc;border-radius:16rpx;font-size:29rpx;box-sizing:border-box;width:100%;color:var(--ink)}
+.work input{height:84rpx;padding:0 20rpx}
+.work textarea{min-height:170rpx;line-height:1.7}
+.work input.short{width:170rpx;text-align:center}
+.work input.tiny{width:104rpx;text-align:center;padding:10rpx 4rpx}
+.work .footbar{position:sticky;z-index:4;bottom:0;background:var(--bg);padding:18rpx 0 calc(18rpx + env(safe-area-inset-bottom))}
+.work .solid:active,.work .choice:active,.work .outline:active,.work .blank:active{opacity:.65}
+.work .stripe{height:12rpx;display:flex;gap:8rpx;margin-top:26rpx}
+.work .dash{height:100%;background:#dbe7fc;flex:1;border-radius:6rpx}
+.work .dash.filled{background:#2464ed}
+.work .strip{padding:30rpx 32rpx;color:#fff;background:linear-gradient(111deg,#133dba,#2866ed 78%,#3887f5);border-radius:var(--radius);box-shadow:0 8rpx 25rpx #2151bb1a}
+.work .strip .sub{color:#eff6ff}
+.work .strip .dash{background:#ffffff4a}
+.work .strip .dash.filled{background:#92f3df}
+.work .strip .digit{font-size:58rpx;font-weight:750;line-height:1.3}
+.work .click{padding:13rpx 0;font-size:27rpx;color:#2151ca;font-weight:600}
+.work .clock{padding:20rpx 28rpx;color:#12348a;border-radius:26rpx;background:#dfecff}
+.work .clock-value{font-size:48rpx;line-height:1.3;letter-spacing:1rpx;font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap}
+.work .clock-name{font-size:23rpx}
+.work .clock-button,.work .clock-reset{font-weight:600;text-align:center;font-size:27rpx;padding:18rpx 28rpx;border-radius:42rpx;background:#1748c4;color:white}
+.work .clock-reset{background:transparent;color:inherit;padding:18rpx 10rpx}
+.work .clock.last{background:#fff2d9;color:#894807}
+.work .clock.overtime{background:#ffe8e1;color:#982c16}
+.work .clock.overtime .clock-value{font-size:40rpx}
+.work .clock.overtime .clock-button{background:#ac371e}
+.work .clock picker{padding:0}
+.work .pre{white-space:pre-wrap;line-height:1.75}
+.work .narrow{min-width:0;flex:1}

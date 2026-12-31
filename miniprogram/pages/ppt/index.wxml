@@ -1,0 +1,25 @@
+<view class="work">
+ <view class="strip"><view class="tagline">QCC　/　成果发表</view><view class="headline">生成成果 PPT</view><view class="sub">8 页可编辑幻灯片 · 选题、目标、要因、对策、效果与跟踪</view></view>
+ <view class="panel">
+  <picker wx:if="{{projects.length}}" range="{{labels}}" value="{{selected}}" bindchange="select"><view class="well">从班级或企业台账导入课题　⌄</view></picker>
+  <view class="navlinks mini-space"><view class="blue" bindtap="example">填入示例</view><view wx:if="{{draft}}" class="blue" bindtap="restore">恢复草稿</view><view class="blue" bindtap="clear">清空表单</view></view>
+  <view class="hint" wx:if="{{example}}">当前为虚构示例，使用前请核实并替换数据。</view>
+ </view>
+ <view class="choices"><view wx:for="{{sections}}" wx:key="label" class="choice {{step===index?'on':''}}" bindtap="step" data-i="{{index}}">{{index+1}} {{item.label}}</view></view>
+ <view class="panel">
+  <view wx:for="{{sections[step].fields}}" wx:key="k">
+   <view class="label2">{{item.label}}</view>
+   <input wx:if="{{item.limit<80}}" bindinput="input" data-k="{{item.k}}" value="{{form[item.k]||''}}" maxlength="{{item.limit}}" type="{{item.number?'digit':'text'}}" placeholder="{{item.number?'只填数值，使用同一单位':'填写'+item.label}}"/>
+   <textarea wx:if="{{item.limit>=80}}" bindinput="input" data-k="{{item.k}}" value="{{form[item.k]||''}}" maxlength="{{item.limit}}" placeholder="建议提炼为 1 至 3 句，最多 84 字"></textarea>
+  </view>
+  <view class="row space"><view class="outline flex" bindtap="save">保存草稿</view><view wx:if="{{step<3}}" class="solid flex" data-i="{{step+1}}" bindtap="step">继续填写</view></view>
+ </view>
+ <view class="panel">
+  <view class="big-label">第 6 页 · 效果检查</view>
+  <view class="hint">{{form.metric||'请在现状与目标中注明单位'}}</view>
+  <view class="row"><view class="metric"><view class="bold">{{form.before||'—'}}</view>改善前</view><view class="metric"><view class="bold">{{form.target||'—'}}</view>目标</view><view class="metric"><view class="bold">{{form.after||'—'}}</view>改善后</view></view>
+  <view wx:if="{{delta}}" class="well space">{{delta}}</view>
+  <view wx:if="{{missing}}" class="hint">尚缺　{{missing}}</view><view wx:if="{{error}}" class="alert">{{error}}</view>
+  <view class="solid space" id="export-ppt" bindtap="exportPpt">导出可编辑 PPTX</view>
+ </view>
+</view>

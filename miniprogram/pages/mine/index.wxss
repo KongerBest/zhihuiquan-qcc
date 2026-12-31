@@ -1,0 +1,7 @@
+@import "../../lib/hub.wxss";
+.hub{min-height:0;padding-bottom:0}
+.privacy-wrap{padding:0 var(--space) 80rpx}
+.privacy-wrap .space{margin-top:26rpx}
+.privacy-wrap .label{margin-bottom:8rpx}
+.privacy-wrap .blue,.privacy-wrap .outline{color:#244cdd;font-size:27rpx}
+.privacy-wrap .outline{padding-top:24rpx;border-top:2rpx solid var(--line)}

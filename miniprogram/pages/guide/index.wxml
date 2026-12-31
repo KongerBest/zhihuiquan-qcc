@@ -1,0 +1,43 @@
+<view wx:if="{{current}}" class="handbook" style="--accent:{{current.color}};--wash:{{current.tint}}">
+ <view class="guide-tabs row" id="guide-tabs">
+  <view wx:for="{{pair}}" wx:key="key" id="guide-tab-{{item.key}}" class="guide-tab flex {{item.key===current.key?'selected':''}}" bindtap="choose" data-topic="{{item.key}}" aria-role="button">{{item.name}}</view>
+ </view>
+ <view class="guide-banner">
+  <view class="guide-route">首页　›　{{current.route}}</view>
+  <view class="guide-title">{{current.title}}</view>
+  <view class="guide-code">{{current.code}}</view>
+  <image class="guide-art" src="/assets/{{current.art}}.png" mode="aspectFit"/>
+ </view>
+ <view class="panel lesson">
+  <view wx:for="{{current.steps}}" wx:key="no" class="step">
+   <view class="num">{{item.no}}</view>
+   <view class="flex">
+    <view class="step-title">{{item.head}}</view>
+    <view class="step-body">{{item.body}}</view>
+   </view>
+  </view>
+ </view>
+ <view class="advice">
+  <view class="step-title">{{current.tip}}</view>
+  <view class="step-body">{{current.note}}</view>
+ </view>
+ <view class="spread try" wx:if="{{current.key==='apply'||current.key==='group'}}" id="guide-practice" bindtap="practice" hover-class="press" aria-role="button">
+  <view><view class="step-title">三分钟申报演练</view><view class="sub">一个人试填和审核，不会提交到云端</view></view>
+  <view>去演练 ›</view>
+ </view>
+ <view class="spread try" wx:if="{{internal&&!preview&&(current.key==='apply'||current.key==='teach'||current.key==='host')}}" id="guide-desk" bindtap="desk" hover-class="press" aria-role="button">
+  <view class="flex"><view class="step-title">在电脑上管理活动 · 内测</view><view class="sub">扫码后核对四位数字，在手机上确认登录</view></view><view>连接电脑 ›</view>
+ </view>
+ <view class="related panel">
+  <view class="step-title">其他身份的教程</view>
+  <view class="related-list">
+   <view wx:for="{{others}}" wx:key="key" id="guide-other-{{item.key}}" class="spread related-item" data-topic="{{item.key}}" bindtap="choose" aria-role="button" hover-class="press">{{item.name}}<image class="chev" src="/assets/right.png"/></view>
+  </view>
+ </view>
+ <view class="guide-note">{{preview?'当前为离线试用，请使用虚构资料。':'线上参与请使用本人的微信账号。转发教程不会附带活动码或个人记录。'}}</view>
+ <view class="guide-foot row">
+  <button wx:if="{{!preview}}" id="guide-share" class="guide-btn guide-lite" open-type="share" hover-class="press">转发教程</button>
+  <button wx:if="{{preview}}" id="guide-copy" class="guide-btn guide-lite" bindtap="copy" hover-class="press">复制教程</button>
+  <button id="guide-launch" class="guide-btn guide-primary" bindtap="launch" hover-class="press">去{{current.cta}}　›</button>
+ </view>
+</view>

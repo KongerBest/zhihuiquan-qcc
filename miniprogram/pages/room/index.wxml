@@ -1,0 +1,252 @@
+<view class="work">
+<block wx:if="{{!r}}">
+ <view class="strip"><view class="tagline">质慧圈　/　互动课堂</view><view class="headline">{{tool}}</view><view class="sub">{{link?'已连接讲师电脑，使用昵称和圈组加入当前场次。':offline?'离线试用 · 可在下方切换讲师和学员进行演练':'打开已有课堂，或使用讲师发放的 10 位课堂码。'}}</view></view>
+ <view wx:if="{{history.length&&!offline}}" class="panel">
+  <view class="bold">最近的课堂</view><view wx:for="{{history}}" wx:key="code" class="entry spread" data-op="read" data-code="{{item.code}}" bindtap="run"><view class="flex">{{item.name}}<view class="kicker">{{item.teacher?'讲师':'学员'}} · {{item.code}}</view></view><view class="blue">进入 ›</view></view>
+ </view>
+ <view wx:if="{{!offline}}" class="panel">
+  <view class="spread"><view class="big-label">{{createMode?'创建课堂':'加入课堂'}}</view><view wx:if="{{!link}}" class="blue" bindtap="toggle">{{link?'':createMode?'我是学员':'我是讲师'}} ›</view></view>
+  <block wx:if="{{!createMode}}">
+   <view class="label2">姓名或课堂昵称</view><input maxlength="20" data-k="nick" bindinput="edit" value="{{nick}}" placeholder="请输入讲师能识别的名字"/>
+   <view class="label2">圈组（选填）</view><input maxlength="20" data-k="team" bindinput="edit" value="{{team}}" placeholder="例　晨光圈"/>
+   <view class="label2">课堂码</view><view wx:if="{{link}}" class="well">{{invite}}</view><input wx:if="{{!link}}" maxlength="10" data-k="invite" bindinput="edit" value="{{invite}}" placeholder="10 位字母和数字"/>
+   <view class="row space"><view wx:if="{{!link}}" class="outline flex" bindtap="scan">扫码加入</view><view class="solid flex" data-op="join" bindtap="run">{{active==='sign'?'加入并签到':'加入课堂'}}</view></view>
+   <view class="hint" wx:if="{{link}}">在同一台设备使用原浏览器重进，无需重新填写姓名。</view><view wx:if="{{!link}}" class="hint">已入班或讲师换设备时，填课堂码即可重新进入。请妥善保管邀请信息。</view>
+  </block>
+  <block wx:if="{{createMode}}">
+   <view class="label2">课程名称</view><input data-k="name" value="{{name}}" bindinput="edit" maxlength="40" placeholder="例　QCC 成果发表训练营"/>
+   <view class="label2">时间、地点与教学安排</view><textarea data-k="plan" value="{{plan}}" bindinput="edit" maxlength="500" placeholder="可在开课后继续补充"></textarea>
+   <view class="solid space" data-op="create" bindtap="run">创建并获取课堂码</view>
+   <view class="hint">每班最多 80 人。讲师身份绑定创建课堂的微信账号。</view>
+  </block>
+ </view>
+ <view class="panel" wx:if="{{!link}}"><view class="bold">先体验一堂课</view><view class="hint">预置两名模拟学员，可来回切换身份。演练数据仅保存在此设备。</view><view class="outline" id="rehearse" bindtap="demo">进入本机演练</view></view>
+</block>
+<block wx:if="{{r}}">
+ <view class="strip">
+  <view class="spread"><view class="tagline">{{link?'电脑课堂':role?'本机演练':'云端课堂'}}　/　{{r.teacher?'讲师':r.me.name}}</view><view wx:if="{{!link}}" class="small" bindtap="exit">切换课堂 ›</view></view>
+  <view class="headline">{{r.name}}</view>
+  <view class="spread mini-space"><view class="sub">已到 {{r.present}} / {{r.count}} 人　{{r.sign?'签到中':'签到关闭'}}</view><view class="blank mini" bindtap="refresh">刷新</view></view>
+ </view>
+ <view class="segments" wx:if="{{role}}"><view wx:for="{{roles}}" wx:key="*this" class="role {{(index===0&&role==='trainer')||(index===1&&role==='one')||(index===2&&role==='two')?'chosen':''}}" bindtap="role" data-i="{{index}}">{{item}}</view></view>
+ <view class="grid2"><view wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" bindtap="change" class="slot {{active===item.id?'pick':''}}">{{item.name}}</view></view>
+ <view class="row mini-space" wx:if="{{r.v3}}">
+  <view class="choice mini flex {{active==='live'?'on':''}}" data-id="live" bindtap="change">抽签与积分</view>
+  <view class="choice mini flex {{active==='archive'?'on':''}}" data-id="archive" bindtap="change">往期记录 · {{r.historyCount}}</view>
+ </view>
+ <view class="panel" wx:if="{{versionView}}">
+  <view class="spread"><view class="big-label">{{versionView.name}} · 作业历史</view><view class="blue small" bindtap="versions">收起</view></view>
+  <view class="hint">{{versionView.title}}</view>
+  <view class="hint" wx:if="{{versionView.missing}}">部分早期版本没有存档，仅展示可读取的内容。</view>
+  <view wx:for="{{versionView.rows}}" wx:key="n" class="entry">
+   <view class="spread"><view class="bold">第 {{item.n}} 版</view><view class="mark">{{item.state}}</view></view>
+   <view class="hint">{{item.date}}</view><view class="note">{{item.text}}</view><view wx:if="{{item.note}}" class="well mini-space">批改　{{item.note}}</view>
+  </view>
+  <view class="outline space" wx:if="{{versionView.before}}" bindtap="versions" data-more="1">更早版本</view>
+ </view>
+ <block wx:if="{{active==='archive'}}">
+  <view wx:if="{{!round}}" class="panel">
+   <view class="big-label">往期记录</view>
+   <view class="hint">开启下一轮后可回看上一轮。{{r.teacher?'选择一轮即可查看并导出。':'个人交卷、作业和考勤仅显示你自己的记录。'}}</view>
+   <view class="entry" wx:for="{{archive}}" wx:key="id" data-id="{{item.id}}" bindtap="past">
+    <view class="spread"><view class="mark">{{item.name}}</view><view class="small muted">{{item.date}} 归档　›</view></view>
+    <view class="bold mini-space">{{item.title}}</view>
+   </view>
+   <view class="empty" wx:if="{{!archive.length}}">还没有往期记录。</view>
+  </view>
+  <view wx:if="{{round}}" class="panel">
+   <view class="spread"><view class="blue small" bindtap="past">‹ 往期记录</view><view class="choice mini" bindtap="pastExport">导出本轮</view></view>
+   <view class="big-label space">{{round.title}}</view><view class="hint">{{round.at}} 归档</view>
+   <view class="well mini-space" wx:for="{{round.detail}}" wx:key="index">{{item}}</view>
+   <view class="entry" wx:for="{{round.list}}" wx:key="id">
+    <view class="bold">{{item.name}}　{{item.team}}</view><view class="note mini-space">{{item.info}}</view>
+    <view class="blue small mini-space" wx:if="{{item.versions}}" data-id="{{item.id}}" bindtap="versions">查看作业历史 ›</view>
+   </view>
+  </view>
+ </block>
+ <block wx:if="{{active==='live'}}">
+  <view class="panel">
+   <view class="spread"><view class="bold">课堂倒计时</view><view class="headline blue">{{timeLabel}}</view></view>
+   <view class="row space" wx:if="{{r.teacher}}"><input class="tiny" value="{{clockMinutes}}" maxlength="3" data-k="clockMinutes" bindinput="edit" type="number"/><view class="small">分钟</view><view class="solid mini flex" data-op="clock" bindtap="run">开始</view><view class="outline mini" data-op="clock" data-value="stop" bindtap="run">停止</view></view>
+   <view class="quiet"></view>
+   <view class="bold">签到抽签</view><view class="hint">已签到的学员或圈组全部抽过一轮后才会重复。</view>
+   <view class="well space" wx:if="{{r.lot}}">本轮抽中　{{r.lot.name}}　{{r.lot.group?'':r.lot.team}}</view>
+   <view class="row space" wx:if="{{r.teacher}}"><view class="outline flex" bindtap="run" data-op="lot" data-value="group">抽圈组</view><view class="solid flex" bindtap="run" data-op="lot" data-value="person">抽学员</view></view>
+  </view>
+  <view class="panel">
+   <view class="big-label">圈组积分</view>
+   <view wx:if="{{!r.board.length}}" class="hint">学员进入课堂并填写圈组后显示积分榜。</view>
+   <view class="entry spread" wx:for="{{r.board}}" wx:key="team">
+    <view class="flex"><view class="bold">{{item.team}}</view><view class="kicker">签到 {{item.present}} / {{item.count}}</view></view>
+    <view class="big-label blue">{{item.value}}</view>
+    <view class="choice mini" wx:if="{{r.teacher}}" data-op="points" data-team="{{item.team}}" data-value="-1" bindtap="run">−1</view>
+    <view class="choice mini on" wx:if="{{r.teacher}}" data-op="points" data-team="{{item.team}}" data-value="1" bindtap="run">＋1</view>
+   </view>
+   <view wx:if="{{logList.length}}" class="label2">最近调整</view>
+   <view wx:for="{{logList}}" wx:key="index" class="spread hint"><view>{{item.team}}　{{item.delta>0?'+':''}}{{item.delta}}</view><view>{{item.time}}</view></view>
+  </view>
+ </block>
+ <view wx:if="{{expired}}" class="hint">已暂停自动同步，点击刷新继续。</view>
+ <view wx:if="{{active==='courses'||active==='join'}}" class="panel">
+  <view class="big-label">{{active==='courses'?'课程安排':'课堂邀请'}}</view>
+  <view wx:if="{{r.teacher&&!role}}" class="center"><image mode="aspectFit" class="qr" src="{{qr}}"/><view class="code" bindtap="copy">{{r.code}}</view><view class="hint" bindtap="copy">点此复制课堂码 · 在小程序内扫码入班</view>
+  <view class="outline" bindtap="run" data-op="lock" data-value="{{!r.locked}}">{{r.locked?'允许新学员加入':'关闭新学员加入'}}</view></view>
+  <view wx:if="{{role}}" class="well space">演练班级仅供本机试用。退出演练后创建云端课堂即可邀请学员。</view>
+  <block wx:if="{{!r.teacher}}"><view class="label2">已加入 · {{r.me.name}} {{r.me.team}}</view><view class="note">{{r.plan||'讲师暂未填写课程安排'}}</view><view class="solid space" data-id="sign" bindtap="change">前往签到</view></block>
+  <block wx:if="{{r.teacher}}">
+   <view class="label2">课程名称与安排</view><input data-k="name" value="{{name}}" bindinput="edit" maxlength="40"/>
+   <textarea class="mini-space" data-k="plan" value="{{plan}}" bindinput="edit" maxlength="500" placeholder="时间、地点与教学安排"></textarea>
+   <view class="solid space" bindtap="run" data-op="edit">更新课程安排</view>
+   <view class="navlinks space"><view class="blue" data-id="video" bindtap="change">管理课件 ›</view><view class="blue" data-id="messages" bindtap="change">发通知 ›</view><view class="danger" wx:if="{{!role&&!r.count&&!r.files.length}}" bindtap="run" data-op="discard">删除空班</view></view>
+  </block>
+ </view>
+ <view class="panel" wx:if="{{active==='sign'}}">
+  <view class="big-label">课堂签到</view>
+  <block wx:if="{{r.teacher}}">
+   <view class="hint">只记录签到时间，无需定位。可为未签到的学员手动补签。</view>
+   <view class="row"><view class="solid flex" bindtap="run" data-op="sign" data-value="{{!r.sign}}">{{r.sign?'结束签到':'开放签到'}}</view><view class="outline flex" bindtap="change" data-id="join">出示课堂码</view></view>
+   <view class="choice space" wx:if="{{r.v3&&!r.sign&&r.present}}" data-op="nextSign" bindtap="run">归档并开下一轮签到</view>
+   <view wx:for="{{roster}}" wx:key="id" class="entry spread"><view class="flex">{{item.name}}　{{item.team}}</view><view class="kicker" wx:if="{{item.signed}}">{{item.here}}</view><view class="mini outline" wx:if="{{!item.signed}}" bindtap="run" data-id="{{item.id}}" data-op="makeup">补签</view></view>
+  </block>
+  <block wx:if="{{!r.teacher}}"><view class="well space">{{r.me.signed?'签到成功，已计入出勤。':r.sign?'确认到场后点击下方按钮。':'当前未开放签到，请联系讲师。'}}</view>
+  <view class="solid space" wx:if="{{r.sign&&!r.me.signed}}" bindtap="run" data-op="attend">我已到场</view></block>
+ </view>
+ <view class="panel" wx:if="{{active==='buzzer'}}">
+  <view class="spread"><view class="big-label">小组抢答</view><view class="blue">{{left}} 秒</view></view>
+  <view wx:if="{{!r.buzz}}" class="hint">等待讲师出题</view>
+  <block wx:if="{{r.buzz}}">
+   <view class="label2">{{r.buzz.title}}</view>
+   <view wx:if="{{r.buzz.winner}}" class="well">抢答成功　{{r.buzz.winner.team}} {{r.buzz.winner.name}} · {{r.buzz.winner.ms}} 毫秒</view>
+   <view wx:if="{{!left&&!r.buzz.winner}}" class="hint">本轮无人抢答</view>
+   <view wx:if="{{!r.teacher&&left}}" class="solid space hit" bindtap="run" data-op="hit">抢答</view>
+  </block>
+  <block wx:if="{{r.teacher&&!left}}">
+   <input class="space" data-k="title" value="{{title}}" bindinput="edit" maxlength="100" placeholder="输入抢答题"/>
+   <view class="choices"><view wx:for="{{lengths}}" wx:key="*this" class="choice {{seconds===item?'on':''}}" data-k="seconds" data-v="{{item}}" bindtap="select">{{item}} 秒</view></view>
+   <view class="solid space" bindtap="run" data-op="buzz">开始抢答</view>
+  </block><view class="hint">以服务器最先成功登记的请求为准，用时包含网络延迟。</view>
+ </view>
+ <view class="panel" wx:if="{{active==='poll'}}">
+  <view class="big-label">课堂投票</view>
+  <block wx:if="{{r.poll}}">
+   <view class="label2">{{r.poll.title}}</view><view class="hint">{{r.poll.open?'投票中':'已结束'}} · 已投 {{r.poll.total}} 票</view>
+   <view wx:for="{{r.poll.options}}" wx:key="*this" class="entry"><view class="spread"><view class="flex">{{item}}</view>
+   <view wx:if="{{r.poll.counts}}" class="blue">{{!r.teacher&&r.me.vote===index?'已选 · ':''}}{{r.poll.counts[index]}} 票</view>
+   <view wx:if="{{!r.teacher&&!r.poll.counts}}" class="mini outline" bindtap="run" data-i="{{index}}" data-op="vote">投此项</view></view>
+   <view wx:if="{{r.poll.counts}}" class="rail"><view class="fill" style="width:{{r.poll.total?r.poll.counts[index]*100/r.poll.total:0}}%"></view></view></view>
+   <view wx:if="{{r.teacher&&r.poll.open}}" class="outline space" bindtap="run" data-op="closePoll">结束投票</view>
+  </block>
+  <view wx:if="{{!r.poll&&!r.teacher}}" class="hint">等待讲师发起投票</view>
+  <block wx:if="{{r.teacher&&(!r.poll||!r.poll.open)}}">
+   <view class="label2">发起投票</view><input data-k="title" bindinput="edit" value="{{title}}" maxlength="100" placeholder="投票主题"/>
+   <textarea class="mini-space" data-k="options" bindinput="edit" value="{{options}}" maxlength="520" placeholder="每行一个选项，共 2 至 6 个"></textarea>
+   <view class="solid space" bindtap="run" data-op="poll">开始投票</view>
+  </block>
+ </view>
+ <view class="panel" wx:if="{{active==='bank'&&r.teacher}}">
+  <view class="spread"><view class="big-label">单选题库</view><view class="blue" bindtap="preset">填入练习题</view></view>
+  <view class="hint">每行一题，用竖线分隔题目、选项和正确字母。支持 2 至 6 项，最多 30 题。修改不影响正在进行的考试。</view>
+  <textarea class="bank" data-k="bank" value="{{bank}}" maxlength="9000" bindinput="edit" placeholder="哪个工具可分析相关性？|直方图|散布图|B"></textarea>
+  <view class="row space"><view class="solid flex" data-op="bank" bindtap="run">校验并保存</view><view class="outline flex" data-id="exam" bindtap="change">去开考</view></view>
+ </view>
+ <view class="panel" wx:if="{{active==='exam'}}">
+  <view class="spread"><view class="big-label">课堂考试</view><view wx:if="{{r.exam&&r.exam.open}}" class="blue">余 {{left}} 秒</view></view>
+  <block wx:if="{{r.teacher}}">
+   <view class="hint">{{r.bank?'已保存题库，开考时将使用全部题目。':'请先在题库中保存试题。'}}</view>
+   <view wx:if="{{!r.bank}}" class="outline space" data-id="bank" bindtap="change">去设置题库</view>
+   <view wx:if="{{r.bank&&(!r.exam||!r.exam.open)}}" class="row"><input class="tiny" type="number" data-k="minutes" value="{{minutes}}" bindinput="edit" maxlength="3"/><view>分钟</view><view class="solid flex" bindtap="run" data-op="exam">发布考试</view></view>
+   <view wx:if="{{r.exam&&r.exam.open}}" class="outline" bindtap="run" data-op="closeExam">提前收卷</view>
+   <view wx:for="{{roster}}" wx:key="id" class="entry spread"><view>{{item.name}}</view><view class="blue">{{item.result?item.result.score+' 分':'未交卷'}}</view></view>
+  </block>
+  <view wx:if="{{!r.exam&&!r.teacher}}" class="hint">等待讲师发布考试</view>
+  <block wx:if="{{r.exam}}">
+   <view class="well space">{{r.exam.open?'截止 '+until:'已结束'}} · {{r.exam.n}} 题 · 已交 {{r.exam.submitted}} 人</view>
+   <view class="label2" wx:if="{{!r.teacher&&r.me.result}}">得分 {{r.me.result.score}} · 答对 {{r.me.result.n}} 题</view>
+   <view wx:for="{{r.exam.items}}" wx:for-item="q" wx:for-index="qi" wx:key="qi" class="entry">
+    <view class="bold">{{qi+1}}　{{q.title}}</view>
+    <view wx:for="{{q.options}}" wx:key="*this" class="option {{answers[qi]===index?'checked':''}}" data-q="{{qi}}" data-i="{{index}}" bindtap="choose">{{letters[index]}}　{{item}}</view>
+    <view class="good mini-space" wx:if="{{r.teacher||(!r.exam.open&&r.me.result)}}">正确选项　{{letters[q.answer]}}</view>
+   </view>
+   <block wx:if="{{!r.teacher&&!r.me.result&&r.exam.open}}"><view class="hint">请在倒计时结束前手动交卷。选项暂存在本机，到期失效。</view><view class="spread mini-space" wx:if="{{draftExam}}"><view class="kicker">{{draftExam}}</view><view class="blue small" bindtap="clearDraft" data-k="exam">清空</view></view><view class="solid space" data-op="submit" bindtap="run">提交试卷</view></block>
+  </block>
+ </view>
+ <view class="panel" wx:if="{{active==='assignment'}}">
+  <view class="big-label">课后作业</view><view class="well space">{{r.task?r.task.title:'暂未布置作业'}}<view wx:if="{{r.task&&r.task.due}}" class="hint">建议提交日 {{r.task.due}} · {{today>r.task.due?'已过建议日期，仍可补交':'按北京时间计算，可补交'}}</view></view>
+  <block wx:if="{{r.teacher}}">
+   <view wx:for="{{roster}}" wx:key="id" class="entry">
+    <view class="spread"><view class="bold">{{item.name}} {{item.team}}</view><view class="kicker">{{item.work?'第 '+item.work.n+' 版 · '+item.work.state+(item.work.late?' · 迟交':''):'未提交'}}</view></view>
+    <view class="blue small mini-space" wx:if="{{r.v3&&item.work}}" data-id="{{item.id}}" bindtap="versions">查看作业历史 ›</view>
+    <view class="note" wx:if="{{item.work}}">{{item.work.text}}</view>
+    <view class="well mini-space" wx:if="{{item.work&&item.work.note}}">{{item.work.note}}</view>
+    <block wx:if="{{item.work&&item.work.state==='待批改'}}">
+     <view class="mini outline mini-space" wx:if="{{review!==item.id}}" bindtap="review" data-id="{{item.id}}">写评语</view>
+     <block wx:if="{{review===item.id}}"><textarea class="mini-space" data-k="reply" value="{{reply}}" bindinput="edit" maxlength="500" placeholder="指出证据缺口或通过依据"></textarea>
+     <view class="row mini-space"><view class="outline flex" bindtap="run" data-op="mark" data-value="no" data-id="{{item.id}}">退回修改</view><view class="solid flex" bindtap="run" data-op="mark" data-value="yes" data-id="{{item.id}}">通过</view></view></block>
+    </block>
+   </view>
+   <view class="label2">布置新作业</view><textarea data-k="prompt" value="{{prompt}}" bindinput="edit" maxlength="500" placeholder="请说明需要提交的内容及时间"></textarea>
+   <view wx:if="{{r.v3}}" class="spread space"><picker mode="date" start="{{today}}" value="{{taskDue||today}}" bindchange="edit" data-k="taskDue" class="flex"><view class="outline">建议提交日　{{taskDue||'选填 ›'}}</view></picker><view class="small blue" wx:if="{{taskDue}}" bindtap="clearDue">清空</view></view>
+   <view class="solid space" bindtap="run" data-op="task">发布作业</view>
+  </block>
+  <block wx:if="{{!r.teacher&&r.task}}">
+   <block wx:if="{{r.me.work}}"><view class="blue small space" wx:if="{{r.v3}}" data-id="{{r.me.id}}" bindtap="versions">查看作业历史 ›</view><view class="label2">第 {{r.me.work.n}} 版 · {{r.me.work.state}}</view><view class="note">{{r.me.work.text}}</view>
+    <view class="well space" wx:if="{{r.me.work.note}}">讲师评语　{{r.me.work.note}}</view>
+   </block>
+   <block wx:if="{{!r.me.work||r.me.work.state==='待修改'}}">
+    <view class="label2">改善报告摘要</view>
+    <textarea data-k="report" class="edit" value="{{report}}" bindinput="edit" maxlength="1500" placeholder="填写课题、证据、措施和结论，最多 1500 字"></textarea>
+    <view class="hint">摘要仅暂存在本机，最多保留 7 天。请勿在共用设备上填写敏感资料。</view>
+    <view class="spread mini-space" wx:if="{{draftTask}}"><view class="kicker">{{draftTask}}</view><view class="blue small" bindtap="clearDraft" data-k="task">清空</view></view>
+    <view class="solid space" bindtap="run" data-op="hand">{{r.me.work?'提交修改稿':'提交报告'}}</view>
+   </block>
+  </block>
+ </view>
+ <view class="panel" wx:if="{{active==='feedback'}}">
+  <view class="big-label">培训评价</view>
+  <block wx:if="{{r.teacher}}"><view class="well space">平均 {{r.avg}} 分　已收 {{r.reviews.length}} 份</view>
+   <view class="entry" wx:for="{{r.reviews}}" wx:key="index"><view class="bold blue">{{item.rating}} / 5</view><view class="note">{{item.comment||'无文字建议'}}</view></view>
+  </block>
+  <block wx:if="{{!r.teacher&&!r.me.rated}}"><view class="hint">1 分表示很不满意，5 分表示很满意。反馈列表不展示姓名，请勿填写个人敏感信息。</view>
+   <view class="row"><view wx:for="{{stars}}" wx:key="*this" class="choice flex {{item<=rating?'on':''}}" data-k="rating" data-v="{{item}}" bindtap="select">{{item}}</view></view>
+   <textarea class="space" data-k="text" value="{{text}}" bindinput="edit" maxlength="300" placeholder="最有用的环节，或希望改进的地方"></textarea>
+   <view class="solid space" data-op="rate" bindtap="run">提交反馈</view>
+  </block><view class="hint" wx:if="{{!r.teacher&&r.me.rated}}">已收到你的评价，谢谢。</view>
+ </view>
+ <view class="panel" wx:if="{{active==='certificate'}}">
+  <view class="big-label">结业证书</view>
+  <block wx:if="{{r.teacher}}"><view class="hint">核对出勤和课程要求后发证。仅作为本班学习记录。</view>
+   <view class="entry spread" wx:for="{{roster}}" wx:key="id"><view class="flex">{{item.name}}<view class="kicker">{{item.here}}　{{item.result?item.result.score+' 分':''}}</view></view>
+    <view class="mini outline" bindtap="run" wx:if="{{!item.cert}}" data-id="{{item.id}}" data-op="cert">确认发证</view>
+    <view class="mini outline" bindtap="certificate" wx:if="{{item.cert}}" data-id="{{item.id}}">导出证书</view>
+   </view>
+  </block>
+  <block wx:if="{{!r.teacher}}"><view class="hint" wx:if="{{!r.me.cert}}">讲师发证后可在这里查看。</view>
+   <block wx:if="{{r.me.cert}}"><view class="paper center space"><view class="kicker">{{role?'模拟 · ':''}}培训结业记录</view>
+    <view class="headline blue space">{{r.me.name}}</view><view class="label2">已完成《{{r.me.cert.course}}》的学习</view><view class="hint">证书编号　{{r.me.cert.number}}</view></view>
+    <view class="solid space" bindtap="certificate">导出可打印证书</view>
+   </block>
+  </block>
+ </view>
+ <view class="panel" wx:if="{{active==='video'}}">
+  <view class="big-label">视频与课件</view><view class="hint">支持 MP4 短视频、PDF、PPTX、DOCX 和 XLSX。每班限 6 份，单份不超过 6 MB。</view>
+  <view class="well" wx:if="{{role}}">演练模式不传文件，请在微信云端课堂内操作。</view>
+  <view wx:if="{{r.teacher&&!role}}" class="solid" bindtap="upload">从微信聊天中选择文件</view>
+  <video wx:if="{{video}}" class="video space" controls="{{true}}" src="{{video}}"></video>
+  <view class="hint" wx:if="{{!r.files.length}}">暂无课堂资料</view>
+  <view class="entry" wx:for="{{r.files}}" wx:key="id"><view class="bold">{{item.name}}</view><view class="navlinks mini-space">
+   <view class="blue" wx:if="{{item.ready}}" data-id="{{item.id}}" bindtap="open">打开课件</view><view wx:if="{{!item.ready}}">上传未完成，请删除后重试</view>
+   <view class="danger" wx:if="{{r.teacher}}" bindtap="run" data-id="{{item.id}}" data-op="dropFile">移除</view>
+  </view></view>
+ </view>
+ <view class="panel" wx:if="{{active==='messages'}}">
+  <view class="big-label">班级消息</view><view class="hint">保留最近 40 条课堂通知。进入页面自动同步，未开启微信推送。</view>
+  <block wx:if="{{r.teacher}}"><textarea data-k="text" bindinput="edit" value="{{text}}" maxlength="300" placeholder="向班级发布通知"></textarea><view class="solid space" bindtap="run" data-op="notice">发布通知</view></block>
+  <block wx:if="{{!r.teacher}}"><view wx:if="{{r.me.work}}" class="well mini-space" data-id="assignment" bindtap="change">作业 · {{r.me.work.state}} ›</view><view wx:if="{{r.me.cert}}" class="well mini-space" data-id="certificate" bindtap="change">已获得结业证书 ›</view></block>
+  <view wx:for="{{notes}}" wx:key="time" class="entry"><view class="kicker">{{item.date}}</view><view class="note">{{item.text}}</view></view>
+ </view>
+ <view wx:if="{{r.teacher}}" class="outline" bindtap="exportList">导出课堂记录 Excel</view>
+ <view wx:if="{{role&&r.teacher}}" class="center mini-space hint" bindtap="resetDemo">恢复初始演练班</view>
+ <view wx:if="{{r.teacher&&!role}}" class="outline mini-space" bindtap="snapshot">更新本机企业报表（仅汇总数据）</view>
+</block>
+<view wx:if="{{busy||error}}" class="status {{error?'alert':'well'}}">{{error||progress||'正在同步…'}}</view>
+</view>

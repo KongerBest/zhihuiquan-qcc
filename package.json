@@ -1,0 +1,23 @@
+{
+  "name": "zhihuiquan-qcc",
+  "version": "0.4.2",
+  "private": true,
+  "license": "MIT",
+  "description": "质慧圈 QCC 助手，支持微信小程序、云端讲师工作台与本机演练",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prestart": "node preview.cjs",
+    "predemo": "node preview.cjs",
+    "start": "node center/server.cjs",
+    "demo": "node center/server.cjs --demo",
+    "test": "node tools/tests.cjs",
+    "build:web": "node tools/build-desk.cjs --pages",
+    "build:offline": "node preview.cjs",
+    "build:local": "node tools/configure.cjs"
+  },
+  "devDependencies": {
+    "jszip": "3.10.1"
+  }
+}

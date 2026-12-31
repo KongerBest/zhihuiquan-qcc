@@ -1,0 +1,153 @@
+<view class="work jury">
+ <view class="spread top">
+  <view class="small muted">{{link?'电脑评审':local?'本机演练':'微信云端'}}</view>
+  <view wx:if="{{mode!=='home'&&!link}}" class="blue small" bindtap="home">返回场次</view>
+  <view wx:if="{{mode==='home'&&!preview&&!link}}" class="blue small" bindtap="toggle">{{local?'回到云端':'体验示例'}}</view>
+  <view wx:if="{{mode==='session'}}" class="blue small" bindtap="refresh" id="jury-refresh">刷新</view>
+ </view>
+ <view class="well spread mini-space" wx:if="{{local&&mode!=='setup'}}"><view>本机切换身份</view><picker range="{{ids}}" value="{{actor}}" bindchange="changeActor" id="actor"><view class="blue">{{ids[actor]}}　﹀</view></picker></view>
+ <view class="alert" wx:if="{{error}}">{{error}}</view><view class="well mini-space" wx:if="{{notice}}">{{notice}}</view>
+ <block wx:if="{{mode==='home'}}">
+  <view class="strip"><view class="tagline">质慧圈　/　现场评审</view><view class="headline">联席评审</view><view class="sub">独立打分，统一复核。公布前，评委只能看到自己的评分。</view></view>
+  <view class="segments" wx:if="{{!link}}"><view class="segment {{role===0?'active':''}}" data-i="0" bindtap="changeRole">我是主持人</view><view id="judge-role" class="segment {{role===1?'active':''}}" data-i="1" bindtap="changeRole">我是评委</view></view>
+  <block wx:if="{{role===0}}">
+   <view class="solid" id="jury-start" bindtap="start">新建评审场次</view>
+   <view class="hint">如需按立项课题评分并登记到项目，请从「申报管理 → 项目进度」发起。</view>
+   <view class="spread section-title"><view>我主持的场次</view><view class="blue small" bindtap="history">刷新</view></view>
+   <view class="panel" bindtap="historyItem" wx:for="{{hosted}}" wx:key="code" data-code="{{item.code}}">
+    <view class="spread"><view class="bold flex">{{item.name}}</view><view class="mark">{{item.published?'已公布':'进行中'}}</view></view>
+    <view class="sub mini-space">{{item.time}}　·　{{item.code}}</view>
+   </view>
+   <view wx:if="{{more}}" class="outline" bindtap="owned">查看更多</view>
+   <view class="panel empty" wx:if="{{!hosted.length&&!busy&&!error}}">暂无主持的场次。</view>
+  </block>
+  <block wx:if="{{role===1}}">
+   <view class="panel">
+    <view class="spread"><view class="bold">申请入席</view><view class="blue small" bindtap="scan" wx:if="{{!preview&&!link}}">扫码识别</view></view>
+    <view class="label2">评审码</view>
+    <input wx:if="{{!link}}" id="jury-code" data-k="code" maxlength="16" bindinput="field" value="{{code}}" placeholder="输入 12 位评审码"/>
+    <view wx:if="{{link}}" class="well">{{code}}</view>
+    <view class="label2">评委姓名</view><input value="{{nickname}}" bindinput="field" data-k="nickname" id="judge-name" maxlength="20" placeholder="请填写可供主持人核对的姓名"/>
+    <view class="solid space" id="jury-join" bindtap="join">申请加入本场评审</view>
+   </view>
+   <block wx:if="{{!link&&saved.length}}">
+    <view class="section-title">本机参加过的场次</view>
+    <view class="panel" bindtap="historyItem" wx:for="{{saved}}" wx:key="code" data-code="{{item.code}}"><view class="bold">{{item.name}}</view><view class="sub">{{item.caption}}　·　{{item.time}}　›</view></view>
+   </block>
+  </block>
+ </block>
+ <block wx:if="{{mode==='setup'}}">
+  <view class="panel">
+   <view class="spread"><view class="big-label">场次规则</view><view class="blue small" wx:if="{{local&&!event}}" bindtap="sample" id="jury-sample">填入示例</view></view>
+   <view class="label2">场次名称</view>
+   <input value="{{name}}" data-k="name" bindinput="field" maxlength="52" placeholder="例如 班组长组 · 现场发表"/>
+   <view class="row">
+    <view class="flex"><view class="label2">评委人数</view><input id="jury-count" type="number" value="{{judges}}" data-k="judges" maxlength="2" bindinput="field"/></view>
+    <view class="flex"><view class="label2">材料占比 %</view><input type="number" value="{{weight}}" data-k="weight" maxlength="2" bindinput="field"/></view>
+   </view>
+   <view class="hint">可设 1 至 12 位评委。主持人负责复核与公布，不占评委席位。</view>
+   <view class="choice {{trim?'on':''}}" id="jury-trim" bindtap="trim">{{trim?'去掉一个最高分和一个最低分':'采用全部评委平均分'}} · 切换</view>
+   <view class="label2">分项评分表</view>
+   <picker range="{{rules}}" bindchange="rule" value="{{ruleIndex}}"><view class="well">{{rules[ruleIndex]}}　﹀</view></picker>
+   <view wx:for="{{template}}" wx:key="index" class="spread sub mini-space"><view>{{item.title}}</view><view>{{item.max}} 分</view></view>
+   <view class="hint">按原始分合计折算为百分制。最终成绩保留两位小数，同分并列。</view>
+  </view>
+  <view class="panel">
+   <view class="big-label">参评课题</view>
+   <block wx:if="{{event}}">
+    <view class="spread space"><picker range="{{tracks}}" bindchange="track"><view class="well">{{track||'全部赛道'}} ﹀</view></picker><view class="sub">已选 {{picked}} / 30</view></view>
+    <view class="entry" wx:for="{{projects}}" wx:key="id">
+     <view class="spread" data-i="{{index}}" bindtap="row"><view class="bold">{{item.team}}</view><view class="mark {{item.selected?'passed':''}}">{{item.selected?'已勾选':'未选'}}</view></view>
+     <view class="sub mini-space">{{item.title}} · {{item.track}}</view>
+     <input wx:if="{{weight>0&&item.selected}}" type="digit" bindinput="row" data-i="{{index}}" data-k="material" value="{{item.material}}" placeholder="材料分，百分制"/>
+    </view>
+   </block>
+   <block wx:if="{{!event}}">
+    <view class="hint">每行一个课题，最多 30 个。用竖线或粘贴 Excel 列隔开。材料占比大于 0 时，第 3 列必填百分制材料分。</view>
+    <textarea class="edit" id="jury-items" value="{{items}}" data-k="items" bindinput="field" maxlength="4900" placeholder="圈组 | 课题 | 材料分"></textarea>
+   </block>
+  </view>
+  <view class="solid space" id="jury-create" bindtap="create">核对并创建场次</view>
+ </block>
+ <block wx:if="{{mode==='session'&&r}}">
+  <view class="strip">
+   <view class="tagline">{{r.host?'主持人':r.myName}}　/　{{r.published?'结果已公布':r.waiting?'等待确认':'评审进行中'}}</view>
+   <view class="big-label">{{r.name}}</view>
+   <view class="sub">{{policy}}</view><view class="sub">{{r.rubric.name}}</view>
+  </view>
+  <view wx:if="{{r.waiting}}" class="panel"><view class="bold">请等待主持人确认入席</view><view class="hint">核对姓名　{{r.myName}}。{{local?'切回主持人处理入席申请。':'本页将自动刷新。'}}</view><view class="outline" bindtap="refresh">刷新状态</view></view>
+  <block wx:if="{{r.host}}">
+   <view class="panel" wx:if="{{!r.published}}">
+    <view class="row">
+     <image class="jury-qr" src="{{qr}}" mode="aspectFit"/>
+     <view class="flex"><view class="hint">评审码　·　入席 {{r.panel.length}} / {{r.judges}}</view>
+      <view class="bold" bindtap="copy">{{code}}</view>
+      <view class="navlinks mini-space"><view class="blue small" bindtap="copy">复制邀请</view><button wx:if="{{!local}}" class="outline mini" open-type="share">微信邀请</button></view>
+     </view>
+    </view>
+    <view class="hint">{{local?'通过上方身份切换，模拟评委申请与评分。':'评委可在小程序联席评审页扫码。请当面核对身份后确认入席。'}}</view>
+    <view class="entry spread" wx:for="{{r.waitingList}}" wx:key="id">
+     <view class="bold flex">{{item.name}}</view><view class="danger small" data-k="deny" data-seat="{{item.id}}" data-name="{{item.name}}" bindtap="action">拒绝</view>
+     <view class="choice mini approve-seat" data-k="admit" data-seat="{{item.id}}" data-name="{{item.name}}" bindtap="action">同意入席</view>
+    </view>
+   </view>
+   <view class="panel">
+    <view class="spread"><view class="bold">交分进度</view><view class="blue">{{r.n}} / {{r.judges*r.entries.length}}</view></view>
+    <view class="rail"><view class="fill" style="width:{{(r.n*100/r.judges/r.entries.length)+'%'}};"></view></view>
+    <view class="entry spread" wx:for="{{r.panel}}" wx:key="id"><view class="flex">{{item.name}}</view><view class="small muted">{{item.n}} / {{r.entries.length}}</view><view class="danger small" wx:if="{{!item.n&&!r.published}}" data-k="unseat" data-seat="{{item.id}}" data-name="{{item.name}}" bindtap="action">移除空席</view></view>
+    <view class="hint">{{r.complete?'评分已收齐，可查看分项和综合排名。':'全部交齐前隐藏具体分数。'}}</view>
+   </view>
+  </block>
+  <block wx:if="{{!r.waiting&&r.ranks.length}}">
+   <view class="panel">
+    <view class="spread"><view class="big-label">{{r.published?'正式成绩':'公布前复核'}}</view><view wx:if="{{r.host}}" class="blue small" id="jury-xlsx" bindtap="export">导出成绩表</view></view>
+    <view class="entry" wx:for="{{r.ranks}}" wx:key="index">
+     <view class="spread"><view class="mark">{{item.place}}</view><view class="bold flex">{{item.team}}</view><view class="big-label blue">{{item.total}}</view></view>
+     <view class="sub mini-space">{{item.title}}</view>
+     <view class="hint" wx:if="{{r.host}}">现场 {{item.live}}　{{r.weight?'材料 '+item.material:''}}　{{item.dropText?'已去除 '+item.dropText:''}}</view>
+     <view class="choice mini" wx:if="{{r.host&&r.published&&item.ref}}" data-id="{{item.ref}}" bindtap="register">到项目登记成绩</view>
+    </view>
+    <view class="solid space" wx:if="{{r.host&&!r.published}}" data-k="publish" id="jury-publish" bindtap="action">确认并公布成绩</view>
+   </view>
+  </block>
+  <block wx:if="{{!r.waiting&&current}}">
+   <view class="panel">
+    <view class="spread"><view class="bold">切换课题</view><view class="small muted">{{focus+1}} / {{brief.length}}</view></view>
+    <view class="choices"><view class="choice {{focus===index?'on':''}}" wx:for="{{brief}}" wx:key="index" data-i="{{index}}" bindtap="choose">{{item.team}} · {{item.label}}</view></view>
+   </view>
+   <view class="panel">
+    <view class="hint">{{current.serial}}　{{current.team}}</view><view class="big-label">{{current.title}}</view>
+    <block wx:if="{{r.host}}">
+     <view wx:if="{{!r.published}}" class="label2">复核原因</view>
+     <input wx:if="{{!r.published}}" id="reopen-reason" data-k="reason" maxlength="150" bindinput="field" value="{{reason}}" placeholder="退回重评时必填，评委可见"/>
+     <view class="entry" wx:for="{{focusPanel}}" wx:key="id">
+      <view class="spread"><view class="bold flex">{{item.name}}</view><view class="mark">{{!item.mark?'待交':r.complete?item.mark.total+' 分':'已交'}}</view>
+       <view class="small danger reopen" wx:if="{{item.mark&&!r.published}}" data-k="reopen" data-name="{{item.name}}" data-seat="{{item.id}}" bindtap="action">退回重评</view>
+      </view>
+      <block wx:if="{{item.mark&&r.complete}}">
+       <view wx:for="{{r.rubric.items}}" wx:for-item="criterion" wx:for-index="ci" wx:key="title" class="spread sub mini-space"><view>{{criterion.title}}</view><view>{{item.mark.values[ci]}} / {{criterion.max}}</view></view>
+       <view class="note mini-space" wx:if="{{item.mark.note}}">{{item.mark.note}}</view>
+      </block>
+     </view>
+    </block>
+    <block wx:if="{{!r.host}}">
+     <view wx:if="{{correction}}" class="alert">请重新评分　{{correction.note}}</view>
+     <view class="entry" wx:for="{{r.rubric.items}}" wx:key="title">
+      <view class="row"><view class="flex"><view class="bold">{{item.title}}</view><view class="small muted">满分 {{item.max}} 分</view></view>
+       <input wx:if="{{!locked}}" class="tiny grade-input" type="digit" value="{{values[index]}}" data-i="{{index}}" maxlength="6" bindinput="value" placeholder="分数"/>
+       <view class="bold blue" wx:if="{{locked}}">{{values[index]}} 分</view>
+      </view>
+      <view class="hint" wx:if="{{item.hint}}">{{item.hint}}</view>
+     </view>
+     <view class="spread space"><view class="bold">原分 {{score}} / {{r.rubric.limit}}</view><view class="blue">折合 {{percent}}</view></view>
+     <textarea wx:if="{{!locked}}" value="{{note}}" data-k="note" bindinput="field" class="space" maxlength="280" placeholder="评语与建议，选填"></textarea>
+     <view class="note space" wx:if="{{locked}}">{{note}}</view>
+     <view class="solid space" wx:if="{{!locked}}" id="jury-mark" bindtap="mark">确认并提交本组评分</view>
+     <view class="hint" wx:if="{{watch&&!r.published}}">已完成全部评分，等待主持人公布结果。</view>
+    </block>
+   </view>
+  </block>
+  <view wx:if="{{r.host&&r.audit.length}}" class="panel"><view class="bold">复核记录</view><view class="entry sub" wx:for="{{r.audit}}" wx:key="index">{{item.action}}　{{item.judge||''}}　{{item.note||''}}</view></view>
+ </block>
+ <view wx:if="{{busy}}" class="hint center">正在核对场次…</view>
+</view>

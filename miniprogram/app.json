@@ -1,0 +1,71 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/learn/index",
+    "pages/ai/index",
+    "pages/tools/index",
+    "pages/mine/index",
+    "pages/catalog/index",
+    "pages/review/index",
+    "pages/studio/index",
+    "pages/board/index",
+    "pages/apply/index",
+    "pages/inspect/index",
+    "pages/lab/index",
+    "pages/room/index",
+    "pages/company/index",
+    "pages/coach/index",
+    "pages/ppt/index",
+    "pages/voice/index",
+    "pages/connect/index",
+    "pages/path/index",
+    "pages/jury/index",
+    "pages/agenda/index",
+    "pages/rehearsal/index",
+    "pages/guide/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "质慧圈",
+    "navigationBarBackgroundColor": "#f4f7fd",
+    "backgroundColor": "#f4f7fd",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#667590",
+    "selectedColor": "#205ded",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-on.png"
+      },
+      {
+        "pagePath": "pages/learn/index",
+        "text": "学习",
+        "iconPath": "assets/tab-study.png",
+        "selectedIconPath": "assets/tab-study-on.png"
+      },
+      {
+        "pagePath": "pages/ai/index",
+        "text": "AI 助手",
+        "iconPath": "assets/tab-star.png",
+        "selectedIconPath": "assets/tab-star-on.png"
+      },
+      {
+        "pagePath": "pages/tools/index",
+        "text": "工具箱",
+        "iconPath": "assets/tab-box.png",
+        "selectedIconPath": "assets/tab-box-on.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "assets/tab-mine.png",
+        "selectedIconPath": "assets/tab-mine-on.png"
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+<view class="home">
+ <view class="mast spread" style="padding-top:{{top+'px'}};height:{{height+'px'}};padding-right:{{right+'px'}};">
+  <view class="row brand"><image src="/assets/brand.png"/>质慧圈</view>
+  <view class="finder row" bindtap="visit" data-id="all" hover-class="press" aria-role="button">
+   <image src="/assets/find.png"/>搜索功能
+  </view>
+ </view>
+ <view class="content">
+  <view class="spread rolebar">
+   <view class="row contexts"><view wx:for="{{views}}" wx:key="name" id="home-role-{{index}}" class="context {{role===index?'current':''}}" data-i="{{index}}" bindtap="changeRole">{{item.name}}</view></view>
+   <view class="row agenda" bindtap="agenda" id="agenda"><image src="/assets/task.png"/>{{todo?'待办 '+todo:'我的待办'}}<image class="chev" src="/assets/next.png"/></view>
+  </view>
+  <view class="hero hero-{{role}}" id="start">
+   <view class="arc arc-a"></view><view class="arc arc-b"></view><view class="arc arc-c"></view>
+   <image class="cup" mode="aspectFit" src="/assets/{{hero.art}}.png" bindtap="visit" data-id="{{hero.to}}"/>
+   <view class="hero-copy">
+    <view class="headline" bindtap="visit" data-id="{{hero.to}}">{{hero.title}}</view>
+    <view class="tagline">{{hero.desc}}</view>
+    <view class="row apply-actions">
+     <view class="cta row" id="apply-manage" bindtap="visit" data-id="{{hero.to}}" hover-class="press" aria-role="button">{{hero.one}} <image src="/assets/go.png"/></view>
+     <view class="cta team row" id="apply-team" bindtap="visit" data-id="{{hero.next}}" hover-class="press" aria-role="button">{{hero.two}}</view>
+    </view>
+   </view>
+  </view>
+  <view class="panel tutorial-panel">
+   <view class="row tutorial-bar" id="home-guides">
+    <view class="row guide-label" aria-role="button" bindtap="guide" data-topic="{{guides[0].key}}" hover-class="press"><image src="/assets/tab-study-on.png"/>使用教程</view>
+    <view wx:for="{{guides}}" wx:key="key" id="home-guide-{{item.key}}" data-topic="{{item.key}}" bindtap="guide" class="row flex guide-pick guide-{{role}}" aria-role="button" aria-label="{{item.name}}使用教程" hover-class="press">{{item.name}}<text class="guide-next">›</text></view>
+   </view>
+   <view wx:if="{{role===0&&!todo&&!walked}}" class="quick-lesson spread" bindtap="visit" data-id="rehearsal" id="home-practice" hover-class="press">
+    <view class="row"><image src="/assets/task.png"/>三分钟申报演练</view><view>组长与讲师都能试　›</view>
+   </view>
+  </view>
+  <view class="panel inbox-list" wx:if="{{todo}}">
+   <view class="spread inbox-line" bindtap="agenda">
+    <text class="flex">{{role===0?'待审核 '+(inbox.pending||0)+'　待辅导 '+(inbox.coaching||0)+'　到期复查 '+followup:role===1?'申报补正 '+(inbox.returned||0)+'　步骤修改 '+(inbox.rework||0)+'　草稿 '+(inbox.saved||0):todo+' 份本机评审尚未复核'}}</text><text>去处理 ›</text>
+   </view>
+  </view>
+  <view class="panel shortcuts">
+   <view wx:for="{{shortcuts}}" wx:key="id" class="quick actionable" id="quick-{{item.id}}" bindtap="visit" data-id="{{item.id}}" hover-class="press" aria-role="button">
+    <image src="/assets/{{item.icon}}.png"/>{{item.name}}
+   </view>
+  </view>
+  <view class="spread desks">
+   <view class="desk coach actionable" data-id="teacher" bindtap="visit" hover-class="press" aria-role="button">
+    <view class="desk-name">讲师工作台</view><view class="desk-sub">带课与辅导</view>
+    <image src="/assets/teacher.png"/>
+   </view>
+   <view class="desk jury actionable" data-id="judge" bindtap="visit" hover-class="press" aria-role="button">
+    <view class="desk-name">评委工作台</view><view class="desk-sub">评分与复核</view>
+    <image src="/assets/judge.png"/>
+   </view>
+  </view>
+  <view class="row more-work">
+   <view class="row flex" bindtap="visit" data-id="{{role===1?'assignment':'jury'}}" id="home-jury"><image src="/assets/{{role===1?'task':'judge'}}.png"/>{{role===1?'课堂作业':'联席评审'}}<image class="chev" src="/assets/right.png"/></view>
+   <view class="row flex" bindtap="visit" data-id="connect" id="home-connect"><image src="/assets/classroom.png"/>连接电脑<image class="chev" src="/assets/right.png"/></view>
+  </view>
+  <view wx:if="{{role===0&&followup}}" class="panel reminder spread" bindtap="visit" data-id="focus" hover-class="press">
+   <view class="flex cut">{{followup}} 组到期复查 · {{className}}</view>
+   <view class="row">去辅导<image class="chev" src="/assets/next.png"/></view>
+  </view>
+  <block wx:if="{{role!==1}}">
+  <view class="spread section">
+   <view class="row"><text class="section-title">我的评审</text><text class="demo" wx:if="{{ready&&!real}}">模拟练习</text></view>
+   <view class="row more" bindtap="visit" data-id="review" hover-class="press">全部课题<image class="chev" src="/assets/right.png"/></view>
+  </view>
+  <view wx:if="{{ready}}" class="panel focus actionable" bindtap="resume" hover-class="press" aria-role="button">
+   <block wx:if="{{current}}">
+    <view class="spread">
+     <view class="row flex">
+      <image class="task" src="/assets/task.png"/>
+      <view class="flex cut project-name">{{current.title}}</view>
+     </view>
+     <view class="row continue">{{current.count?'继续评分':'开始评分'}}<image class="chev" src="/assets/next.png"/></view>
+    </view>
+    <view class="sub cut project-team">{{current.team}}　·　{{current.rule}}</view>
+    <view class="row progress-row"><view class="progress flex"><view wx:for="{{current.scores}}" wx:key="index" class="progress-segment {{item!==''?'complete':''}}"></view></view><text>{{current.count}} / {{current.size}} 项</text></view>
+   </block>
+   <view wx:if="{{!current}}" class="spread"><text>{{count?'已复核全部 '+done+' 个课题':'还没有评审课题'}}</text><text class="continue">{{count?'查看汇总':'新建课题'}} →</text></view>
+  </view>
+  <view wx:if="{{!ready}}" class="panel focus sub">本机记录读取失败，请重新打开小程序。</view>
+  </block>
+  <view class="spread section">
+   <text class="section-title">推荐学习</text>
+   <view class="row more" bindtap="visit" data-id="learn" hover-class="press">学习中心<image class="chev" src="/assets/right.png"/></view>
+  </view>
+  <view class="panel syllabus">
+   <view class="row course" wx:for="{{courses}}" wx:key="id" bindtap="visit" data-id="{{item.id}}" hover-class="press">
+    <view class="cover cover-{{index}}">{{index===0?'QCC':index===1?'QC 7':'LEAN'}}</view>
+    <view class="flex"><view class="project-name">{{item.name}}</view><view class="sub">{{item.desc}}</view></view>
+    <image class="chev" src="/assets/right.png"/>
+   </view>
+  </view>
+ </view>
+</view>
+
